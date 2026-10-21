@@ -631,6 +631,9 @@
         body: JSON.stringify({ location_id: currentLocation.id, lat: lat, lng: lng })
       });
       const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error || 'No se pudo calcular la apuesta (HTTP ' + res.status + ')');
+      }
 
       const dist = document.getElementById('dist-text');
       if(dist) dist.textContent = data.distance_km.toFixed(2) + ' km';
@@ -789,6 +792,9 @@
         body: JSON.stringify({ location_id: game1vs1Location.id, lat: lat, lng: lng })
       });
       const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error || 'No se pudo calcular la apuesta (HTTP ' + res.status + ')');
+      }
 
       const points = data.score;
       if (currentTurn === 1) { p1Score += points; const el = document.getElementById('p1-score'); if(el) el.textContent = p1Score; }
