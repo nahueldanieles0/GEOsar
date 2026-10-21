@@ -321,8 +321,6 @@
   </header>
 
   <section id="panorama-section">
-    <h2 id="pano-title">Cargando ubicación...</h2>
-    <p id="pano-desc"></p>
     <div id="pano-card">
       <img id="pano-img" src="" alt="Vista de la ubicación">
     </div>
@@ -364,9 +362,7 @@
   </header>
 
   <section id="panorama-section-1vs1">
-    <h2 id="pano-title-1vs1">Cargando ubicación...</h2>
-    <p id="pano-desc-1vs1"></p>
-    <div id="pano-card-1vs1"><img id="pano-img-1vs1" src="" alt="Vista"></div>
+    <div id="pano-card-1vs1"><img id="pano-img-1vs1" src="" alt="Vista de la ubicación"></div>
   </section>
 
   <div id="map-wrap-1vs1"><div id="map-1vs1"></div></div>
@@ -441,6 +437,7 @@
   let distanceLine = null;
   let timerIntervalSolo = null;
   let timeLeft = 60;
+  const ubicacionesUsadasSolo = new Set();
 
   // ==================== ESTADO 1VS1 ====================
   let p1Name = 'Jugador 1';
@@ -460,6 +457,13 @@
   let distanceLine1vs1 = null;
   let timerInterval1vs1 = null;
   let timeLeft1vs1 = 60;
+  const ubicacionesUsadas1vs1 = new Set();
+
+  // Pide una ubicación evitando las que ya salieron en la partida
+  function urlUbicacion(usadas) {
+    const ids = Array.from(usadas);
+    return '/api/location' + (ids.length ? '?exclude=' + encodeURIComponent(ids.join(',')) : '');
+  }
 
   // ==================== MAPAS ====================
   const map = L.map('map', {
@@ -571,18 +575,18 @@
   // ==================== LOGICA SOLO ====================
   async function loadLocation() {
     try {
-      const res = await fetch('/api/location');
+      const res = await fetch(urlUbicacion(ubicacionesUsadasSolo));
       currentLocation = await res.json();
+      if (!res.ok || currentLocation.error) {
+        throw new Error(currentLocation.error || 'No se pudo cargar la ubicación (HTTP ' + res.status + ')');
+      }
+      ubicacionesUsadasSolo.add(currentLocation.id);
     } catch (err) {
       alert('Error cargando la ubicación: ' + err.message);
       return;
     }
-    const pTitle = document.getElementById('pano-title');
-    const pDesc = document.getElementById('pano-desc');
     const pImg = document.getElementById('pano-img');
-    if(pTitle) pTitle.textContent = currentLocation.name;
-    if(pDesc) pDesc.textContent = currentLocation.description;
-    if(pImg) { pImg.src = currentLocation.image_url; pImg.alt = 'Vista de ' + currentLocation.name; }
+    if(pImg) { pImg.src = currentLocation.image_url; pImg.alt = 'Vista de la ubicación'; }
 
     const result = document.getElementById('result');
     if(result) result.classList.remove('show');
@@ -696,6 +700,7 @@
     if(chip) chip.textContent = playerAvatar;
     currentRound = 0;
     totalScore = 0;
+    ubicacionesUsadasSolo.clear();
     const ts = document.getElementById('total-score');
     if(ts) ts.textContent = '0';
     showScreen('game');
@@ -723,18 +728,18 @@
   // ==================== LOGICA 1VS1 ====================
   async function loadLocation1vs1() {
     try {
-      const res = await fetch('/api/location');
+      const res = await fetch(urlUbicacion(ubicacionesUsadas1vs1));
       game1vs1Location = await res.json();
+      if (!res.ok || game1vs1Location.error) {
+        throw new Error(game1vs1Location.error || 'No se pudo cargar la ubicación (HTTP ' + res.status + ')');
+      }
+      ubicacionesUsadas1vs1.add(game1vs1Location.id);
     } catch (err) {
       alert('Error cargando la ubicación: ' + err.message);
       return;
     }
-    const pTitle = document.getElementById('pano-title-1vs1');
-    const pDesc = document.getElementById('pano-desc-1vs1');
     const pImg = document.getElementById('pano-img-1vs1');
-    if(pTitle) pTitle.textContent = game1vs1Location.name;
-    if(pDesc) pDesc.textContent = game1vs1Location.description;
-    if(pImg) { pImg.src = game1vs1Location.image_url; pImg.alt = 'Vista de ' + game1vs1Location.name; }
+    if(pImg) { pImg.src = game1vs1Location.image_url; pImg.alt = 'Vista de la ubicación'; }
 
     const result = document.getElementById('result-1vs1');
     if(result) result.classList.remove('show');
@@ -877,6 +882,7 @@
 
     round1vs1 = 0;
     currentTurn = 1;
+    ubicacionesUsadas1vs1.clear();
     showScreen('game1vs1');
     setTimeout(() => { map1vs1.invalidateSize(); }, 100);
     nextTurn1vs1();

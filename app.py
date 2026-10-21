@@ -111,7 +111,7 @@ LOCATIONS = [
         "name": "Plaza San Martín",
         "lat": -34.17111,
         "lng": -59.79361,
-        "image_url": "/staticimg/plaza san martin.jpg",
+        "image_url": "/staticimg/plaza-san-martin.jpg",
         "description": "Plaza principal y corazón de Capitán Sarmiento, cuna de la Bandera Bonaerense.",
     },
     {
@@ -135,7 +135,7 @@ LOCATIONS = [
         "name": "Centro de Cultura",
         "lat": -34.16861,
         "lng": -59.78750,
-        "image_url": "/staticimg/casa de cultura.jpg",
+        "image_url": "/staticimg/casa-de-cultura.jpg",
         "description": "Espacio cultural y artístico de Capitán Sarmiento.",
     },
     {
@@ -151,7 +151,7 @@ LOCATIONS = [
         "name": "Estatua del Perro",
         "lat": -34.17167,
         "lng": -59.79111,
-        "image_url": "/staticimg/monumento perro.jpg",
+        "image_url": "/staticimg/monumento-perro.jpg",
         "description": "Monumento emblemático del pueblo de Capitán Sarmiento.",
     },
     {
@@ -279,8 +279,20 @@ def get_random_location():
     """
     Envía una ubicación al azar al cliente SIN revelar latitud ni longitud.
     El cliente recibe solo el id, nombre, descripción y la URL panorámica pública.
+
+    Acepta ?exclude=id1,id2,... para no repetir ubicaciones ya usadas en la partida.
     """
-    location = random.choice(LOCATIONS)
+    excluidas = {
+        x.strip()
+        for x in (request.args.get("exclude") or "").split(",")
+        if x.strip()
+    }
+    disponibles = [l for l in LOCATIONS if l["id"] not in excluidas]
+    if not disponibles:
+        # Ya se usaron todas: reiniciamos el ciclo para no romper la partida
+        disponibles = LOCATIONS
+
+    location = random.choice(disponibles)
     return jsonify(
         {
             "id": location["id"],
