@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/static/css/geosar.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: #050510; color: #e8eef6; }
@@ -32,140 +33,108 @@
   .screen { display: none; min-height: 100vh; padding: 20px; }
   .screen.active { display: flex; flex-direction: column; }
 
-  #screen-login { align-items: center; justify-content: center; text-align: center; }
-  #screen-login h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 900; margin: 0 0 8px; color: #38bdf8; letter-spacing: 2px; text-transform: uppercase; }
-  #screen-login p { font-size: 1.1rem; margin-bottom: 24px; color: #94a3b8; }
+  #screen-ranking { align-items: stretch; justify-content: flex-start; text-align: center; padding-top: 10px; }
+  #screen-ranking h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 900; margin: 0 0 4px; color: #38bdf8; letter-spacing: 2px; text-transform: uppercase; }
+  #screen-ranking .subtitle { font-size: 1rem; margin-bottom: 16px; color: #94a3b8; }
+  #screen-ranking .ranking-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 16px; max-width: 600px; margin: 0 auto 20px; text-align: left; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+  #screen-ranking .ranking-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  #screen-ranking .ranking-title h2 { margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #38bdf8; font-size: 1.3rem; }
+  #screen-ranking .ranking-badge { background: #38bdf8; color: #050510; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; animation: pulse-subtle 2s ease-in-out infinite; }
+  #screen-ranking .ranking-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  #screen-ranking .ranking-table th, #screen-ranking .ranking-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #334155; opacity: 0; animation: rise 0.4s ease-out forwards; }
+  #screen-ranking .ranking-table th { color: #38bdf8; font-weight: 600; }
+  #screen-ranking .ranking-table td.pos { font-weight: 700; color: #38bdf8; width: 40px; }
+  #screen-ranking .ranking-table td.name { color: #e8eef6; }
+  #screen-ranking .ranking-table td.score { font-weight: 700; color: #16a34a; text-align: right; width: 80px; }
+  #screen-ranking .ranking-table tbody tr { transition: background 0.15s ease; }
+  #screen-ranking .ranking-table tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
+  #screen-ranking .ranking-empty { text-align: center; color: #94a3b8; padding: 32px 20px; font-size: 0.95rem; }
+  #screen-ranking .ranking-empty .skeleton { width: 120px; height: 20px; margin: 8px auto; }
+  #screen-ranking .btn-play { background: #38bdf8; color: #050510; border: none; padding: 16px 32px; border-radius: 12px; font-size: 1.1rem; font-weight: 800; cursor: pointer; width: 100%; max-width: 360px; margin: 0 auto; display: block; text-transform: uppercase; letter-spacing: 1px; transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3); }
+  #screen-ranking .btn-play:hover { background: #7dd3fc; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4); }
+  #screen-ranking .btn-play:active { transform: translateY(0); }
+  #screen-ranking .btn-play:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  #screen-ranking .ranking-note { margin-top: 12px; font-size: 0.75rem; color: #64748b; text-align: center; }
 
-  .login-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 24px; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  /* Stagger delays for table rows */
+  #screen-ranking .ranking-table tbody tr:nth-child(1) td { animation-delay: 0.05s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(2) td { animation-delay: 0.1s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(3) td { animation-delay: 0.15s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(4) td { animation-delay: 0.2s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(5) td { animation-delay: 0.25s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(6) td { animation-delay: 0.3s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(7) td { animation-delay: 0.35s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(8) td { animation-delay: 0.4s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(9) td { animation-delay: 0.45s; }
+  #screen-ranking .ranking-table tbody tr:nth-child(10) td { animation-delay: 0.5s; }
 
-  .input-name-group { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; }
-  .input-name-group label { color: #94a3b8; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-  #input-name { width: 100%; padding: 12px 16px; border: 1px solid #475569; border-radius: 8px; background: #020617; color: #e8eef6; font-size: 1rem; box-sizing: border-box; }
-  #input-name:focus { outline: none; border-color: #38bdf8; }
-
-  .avatar-title { color: #94a3b8; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
-
-  .avatar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; max-width: 500px; margin: 0 auto; }
-  .avatar-card { background: #1e293b; border: 2px solid transparent; border-radius: 12px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: all 0.2s; aspect-ratio: 1; }
-  .avatar-card:hover { border-color: #38bdf8; background: #334155; }
-  .avatar-card.selected { border-color: #38bdf8; background: #334155; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2); }
-  .avatar-emoji { font-size: 48px; line-height: 1; }
-
-  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 600px; margin: 20px auto 0; }
-  .mode-card { background: #1e293b; border: 2px solid #334155; border-radius: 12px; padding: 24px; cursor: pointer; text-align: center; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .mode-card:hover { border-color: #38bdf8; background: #334155; }
-  .mode-card h3 { margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #38bdf8; font-size: 1.5rem; }
+  #screen-mode-select { align-items: center; justify-content: center; text-align: center; min-height: 100vh; padding-top: 40px; }
+  #screen-mode-select h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3rem); font-weight: 900; margin: 0 0 8px; color: #38bdf8; letter-spacing: 4px; text-transform: uppercase; }
+  #screen-mode-select .subtitle { color: #94a3b8; margin-bottom: 32px; font-size: 1rem; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 600px; margin: 0 auto; }
+  .mode-card { background: #0f172a; border: 2px solid #334155; border-radius: 16px; padding: 28px; cursor: pointer; text-align: center; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; overflow: hidden; }
+  .mode-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(56,189,248,0.1), transparent); opacity: 0; transition: opacity 0.2s ease; }
+  .mode-card:hover { border-color: #38bdf8; background: #1e293b; transform: translateY(-4px); box-shadow: 0 12px 32px rgba(56, 189, 248, 0.15); }
+  .mode-card:hover::before { opacity: 1; }
+  .mode-card:active { transform: translateY(-2px); }
+  .mode-card:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  .mode-card .mode-icon { font-size: 2.5rem; line-height: 1; filter: drop-shadow(0 2px 8px rgba(56,189,248,0.3)); }
+  .mode-card h3 { margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #38bdf8; font-size: 1.4rem; }
   .mode-card p { margin: 0; font-size: 0.9rem; color: #94a3b8; }
+  .mode-card .mode-detail { font-size: 0.75rem; color: #64748b; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .mode-card .mode-detail::before { content: '⏱'; font-size: 0.7rem; }
+
+  #screen-solo-setup { align-items: center; justify-content: center; text-align: center; min-height: 100vh; }
+  #screen-solo-setup h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 900; margin: 0 0 8px; color: #38bdf8; letter-spacing: 2px; text-transform: uppercase; }
+  #screen-solo-setup .subtitle { font-size: 1rem; margin-bottom: 24px; color: #94a3b8; }
+  .setup-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 24px; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+  .input-group { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; }
+  .input-group label { color: #94a3b8; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .input-group input { width: 100%; padding: 12px 16px; border: 1px solid #475569; border-radius: 8px; background: #020617; color: #e8eef6; font-size: 1rem; box-sizing: border-box; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .input-group input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+  .input-group input::placeholder { color: #475569; }
+  .avatar-title { color: #94a3b8; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+  .avatar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; max-width: 500px; margin: 0 auto; }
+  .avatar-card { background: #1e293b; border: 2px solid transparent; border-radius: 12px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1); aspect-ratio: 1; position: relative; }
+  .avatar-card:hover { border-color: #38bdf8; background: #334155; transform: scale(1.05); }
+  .avatar-card.selected { border-color: #38bdf8; background: #334155; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2); }
+  .avatar-card::after { content: '✓'; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; background: #38bdf8; color: #050510; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; opacity: 0; transform: scale(0.5); transition: all 0.15s ease; }
+  .avatar-card.selected::after { opacity: 1; transform: scale(1); }
+  .avatar-emoji { font-size: 48px; line-height: 1; transition: transform 0.15s ease; }
+  .avatar-card:hover .avatar-emoji { transform: scale(1.1); }
+  .btn-start-solo { background: #38bdf8; color: #050510; border: none; padding: 14px 32px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; max-width: 300px; margin: 8px auto 0; display: block; text-transform: uppercase; letter-spacing: 0.5px; transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3); }
+  .btn-start-solo:hover { background: #7dd3fc; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4); }
+  .btn-start-solo:active { transform: translateY(0); }
+  .btn-start-solo:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  .btn-start-solo:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
   #screen-1vs1-setup { align-items: center; justify-content: center; text-align: center; min-height: 100vh; }
   #screen-1vs1-setup h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3rem); font-weight: 900; margin: 0 0 24px; color: #38bdf8; letter-spacing: 4px; text-transform: uppercase; }
-  .players-card { background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 32px; max-width: 900px; margin: 0 auto; }
-  .player-setup { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
-  .player-column { display: flex; flex-direction: column; gap: 16px; }
+  .players-card { background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 24px; max-width: 900px; margin: 0 auto; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+  .player-setup { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  .player-column { display: flex; flex-direction: column; gap: 14px; }
   .player-header { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; }
-  .player-header h4 { margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #38bdf8; font-size: 1.5rem; }
-  .input-name-group-1vs1 { display: flex; flex-direction: column; gap: 8px; }
-  .input-name-group-1vs1 label { color: #94a3b8; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-  .input-name-group-1vs1 input { width: 100%; padding: 10px 14px; border: 1px solid #475569; border-radius: 8px; background: #020617; color: #e8eef6; font-size: 1rem; box-sizing: border-box; }
-  .avatar-title-1vs1 { color: #94a3b8; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
-  .avatar-grid-1vs1 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; overflow: hidden; margin: 0 auto; }
-  .avatar-card-1vs1 { background: #1e293b; border: 2px solid transparent; border-radius: 10px; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; aspect-ratio: 1; }
+  .player-header h4 { margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #38bdf8; font-size: 1.4rem; }
+  .input-group-1vs1 { display: flex; flex-direction: column; gap: 8px; }
+  .input-group-1vs1 label { color: #94a3b8; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .input-group-1vs1 input { width: 100%; padding: 10px 14px; border: 1px solid #475569; border-radius: 8px; background: #020617; color: #e8eef6; font-size: 1rem; box-sizing: border-box; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .input-group-1vs1 input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+  .avatar-title-1vs1 { color: #94a3b8; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+  .avatar-grid-1vs1 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; overflow: hidden; margin: 0 auto; }
+  .avatar-card-1vs1 { background: #1e293b; border: 2px solid transparent; border-radius: 10px; padding: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1); aspect-ratio: 1; position: relative; }
+  .avatar-card-1vs1:hover { border-color: #38bdf8; background: #334155; transform: scale(1.08); }
   .avatar-card-1vs1.selected { border-color: #38bdf8; background: #334155; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
-  .avatar-emoji-1vs1 { font-size: 24px; line-height: 1; }
-  .btn-start-1vs1 { background: #38bdf8; color: #0b1120; border: none; padding: 14px 32px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; max-width: 300px; margin: 8px auto 0; display: block; }
-  .btn-start-1vs1:hover { background: #7dd3fc; }
+  .avatar-card-1vs1::after { content: '✓'; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; background: #38bdf8; color: #050510; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 700; opacity: 0; transform: scale(0.5); transition: all 0.15s ease; }
+  .avatar-card-1vs1.selected::after { opacity: 1; transform: scale(1); }
+  .avatar-emoji-1vs1 { font-size: 28px; line-height: 1; transition: transform 0.15s ease; }
+  .avatar-card-1vs1:hover .avatar-emoji-1vs1 { transform: scale(1.1); }
+  .btn-start-1vs1 { background: #38bdf8; color: #050510; border: none; padding: 14px 32px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; max-width: 300px; margin: 8px auto 0; display: block; text-transform: uppercase; letter-spacing: 0.5px; transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3); }
+  .btn-start-1vs1:hover { background: #7dd3fc; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4); }
+  .btn-start-1vs1:active { transform: translateY(0); }
+  .btn-start-1vs1:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  .btn-start-1vs1:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-  /* ===== MOBILE OPTIMIZATION ===== */
-  @media (max-width: 600px) {
-    body { padding: 0; }
-    .screen { padding: 10px; }
-    
-    /* Login screen */
-    .login-card { padding: 16px; border-radius: 12px; }
-    .login-card input { padding: 12px; font-size: 1rem; }
-    .avatar-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .avatar-emoji { font-size: 40px; }
-    .avatar-card { padding: 10px; }
-    
-    /* Mode selection */
-    .mode-grid { grid-template-columns: 1fr; gap: 12px; max-width: 100%; }
-    .mode-card { padding: 20px; }
-    .mode-card h3 { font-size: 1.3rem; }
-    
-    /* 1vs1 setup */
-    #screen-1vs1-setup h1 { font-size: 2rem; }
-    .players-card { padding: 16px; border-radius: 12px; }
-    .player-setup { grid-template-columns: 1fr; gap: 20px; }
-    .avatar-grid-1vs1 { grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 100%; }
-    .avatar-card-1vs1 { padding: 6px; }
-    .avatar-emoji-1vs1 { font-size: 26px; }
-    
-    /* Game header */
-    header { padding: 8px 12px; }
-    .game-header { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .game-header h1 { font-size: 1.2rem; }
-    .hud { font-size: 0.85rem; gap: 12px; }
-    .hud div { font-size: 0.85rem; }
-    .player-avatar-chip { width: 30px; height: 30px; font-size: 16px; }
-    
-    /* Map */
-    #map-wrap { height: 25vh; }
-    #map { height: 100%; width: 100%; }
-    
-    /* Panorama image */
-    #pano-card { height: 200px; max-width: 100%; padding: 10px; }
-    #pano-img { max-height: 200px; }
-    
-    /* Controls panel */
-    .panel { padding: 12px; gap: 12px; }
-    .row { gap: 8px; flex-direction: column; align-items: stretch; }
-    button { padding: 12px 24px; font-size: 1rem; width: 100%; max-width: 100%; }
-    
-    /* Result panel */
-    .result { padding: 12px; border-radius: 10px; }
-    .result h3 { font-size: 0.95rem; margin-bottom: 8px; }
-    .stat { font-size: 1.2rem; }
-    .reveal { font-size: 0.85rem; }
-    
-    /* Hint */
-    .hint { font-size: 0.8rem; }
-    
-    /* End screens */
-    #screen-end h1, #screen-end-1vs1 h1 { font-size: 2rem; }
-    .final-score { font-size: 3rem; margin: 12px 0; }
-    .final-score .label { font-size: 1rem; }
-    
-    /* Header in game */
-    .player-info { flex-direction: column; align-items: flex-start; gap: 4px; }
-    .player-info h1 { font-size: 1.2rem; margin: 0; }
-    .player-name { font-size: 0.85rem; }
-    .player-avatar-chip { width: 30px; height: 30px; font-size: 16px; }
-    
-    /* HUD */
-    .hud { flex-wrap: wrap; }
-    .hud div { margin-bottom: 4px; }
-    
-    /* Map container */
-    #map-wrap { width: 100%; }
-    
-    /* Ensure text is readable */
-    h1, h2, h3, h4 { word-wrap: break-word; }
-    p { word-wrap: break-word; }
-  }
-  
-  /* Extra small phones */
-  @media (max-width: 400px) {
-    .avatar-grid-1vs1 { grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    .avatar-emoji-1vs1 { font-size: 22px; }
-    .avatar-card-1vs1 { padding: 4px; }
-    #pano-card { height: 180px; }
-    #pano-img { max-height: 180px; }
-    #map-wrap { height: 22vh; }
-    .final-score { font-size: 2.5rem; }
-    .mode-grid { gap: 10px; }
-    .login-card { padding: 12px; }
-  }
-
+/* ===== PANTALLAS DE JUEGO ===== */
   #screen-game, #screen-game-1vs1 { padding: 0; }
   header { background: #050510; border-bottom: 1px solid #334155; padding: 10px 20px; position: sticky; top: 0; z-index: 10; }
   .game-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -175,62 +144,112 @@
   .player-name { color: #94a3b8; font-size: 0.9rem; }
   .hud { display: flex; gap: 16px; font-size: 0.95rem; }
   .hud b { color: #94a3b8; }
+  #timer { font-weight: 800; color: #f87171; font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
+  #timer.warning { color: #fbbf24; animation: pulse-subtle 0.5s ease-in-out infinite; }
+  #timer.danger { color: #f87171; animation: pulse-subtle 0.3s ease-in-out infinite; }
+  #timer-1vs1 { font-weight: 800; color: #f87171; font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
+  #timer-1vs1.warning { color: #fbbf24; animation: pulse-subtle 0.5s ease-in-out infinite; }
+  #timer-1vs1.danger { color: #f87171; animation: pulse-subtle 0.3s ease-in-out infinite; }
 
   #map-wrap { height: 40vh; width: 100%; background: #cfe0ee; }
   #map { height: 100%; width: 100%; }
+  #map-wrap-1vs1 { height: 40vh; width: 100%; background: #cfe0ee; }
+  #map-1vs1 { height: 100%; width: 100%; }
 
   #panorama-section { padding: 16px; background: #050510; border-bottom: 1px solid #334155; color: #e8eef6; }
   #pano-card { border: 2px solid #38bdf8; border-radius: 12px; background: #050510; width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; display: flex; align-items: center; justify-content: center; overflow: visible; }
-  #pano-img { width: 100%; height: auto; object-fit: contain; border-radius: 8px; background: #050510; display: block; }
+  #pano-img { width: 100%; height: auto; object-fit: contain; border-radius: 8px; background: #050510; display: block; transition: opacity 0.3s ease; }
+  #pano-img.loading { opacity: 0.4; }
+  #panorama-section-1vs1 { padding: 16px; background: #050510; border-bottom: 1px solid #334155; color: #e8eef6; }
+  #pano-card-1vs1 { border: 2px solid #38bdf8; border-radius: 12px; background: #050510; width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; display: flex; align-items: center; justify-content: center; overflow: visible; }
+  #pano-img-1vs1 { width: 100%; height: auto; object-fit: contain; border-radius: 8px; background: #050510; display: block; transition: opacity 0.3s ease; }
+  #pano-img-1vs1.loading { opacity: 0.4; }
 
   .panel { padding: 20px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #050510; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; width: 100%; }
 
-  button { background: #38bdf8; color: #0b1120; border: none; padding: 10px 20px; border-radius: 6px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-  button:hover { background: #7dd3fc; }
-  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn { background: #38bdf8; color: #050510; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.15s ease; box-shadow: 0 2px 8px rgba(56, 189, 248, 0.25); }
+  .btn:hover { background: #7dd3fc; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35); }
+  .btn:active { transform: translateY(0); }
+  .btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn.secondary { background: #475569; color: #e8eef6; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .btn.secondary:hover { background: #64748b; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
 
-  .result { margin-top: 12px; padding: 16px; border-radius: 10px; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; display: none; text-align: center; }
+  .result { margin-top: 12px; padding: 16px; border-radius: 10px; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; display: none; text-align: center; animation: scale-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .result.show { display: block; }
   .stat { font-size: 1.5rem; font-weight: 800; }
   .stat.distance { color: #0ea5e9; }
   .stat.score { color: #16a34a; }
-  .hint { font-size: 0.85rem; color: #94a3b8; margin-top: 8px; text-align: center; }
+  .reveal { margin-top: 10px; font-size: 0.9rem; color: #475569; line-height: 1.6; opacity: 0; animation: fade-in 0.4s ease-out 0.1s forwards; }
+  .reveal b { color: #0f172a; }
+  .hint { font-size: 0.85rem; color: #94a3b8; margin-top: 8px; text-align: center; min-height: 1.2em; transition: color 0.2s ease; }
 
-  #timer { font-weight: 800; color: #f87171; }
+  #screen-end, #screen-end-1vs1 { align-items: center; justify-content: center; text-align: center; min-height: 100vh; }
+  #screen-end h1, #screen-end-1vs1 h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3rem); font-weight: 900; margin: 0 0 16px; color: #38bdf8; letter-spacing: 2px; text-transform: uppercase; }
+  .final-score { font-size: 4rem; font-weight: 900; color: #38bdf8; margin: 8px 0; line-height: 1; animation: scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .final-score .label { display: block; font-size: 1rem; font-weight: 400; color: #94a3b8; margin-top: 4px; }
+  .end-scores { margin: 20px 0; font-size: 1.1rem; color: #94a3b8; }
+  .end-scores div { margin: 6px 0; }
+  .end-scores b { color: #e8eef6; }
+  .btn-restart { background: #38bdf8; color: #050510; border: none; padding: 14px 32px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3); }
+  .btn-restart:hover { background: #7dd3fc; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4); }
+  .btn-restart:active { transform: translateY(0); }
+  .btn-restart:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
 
-  #screen-desktop-block {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: #050510;
-    color: #e8eef6;
-    z-index: 9999;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 20px;
-  }
-  #screen-desktop-block h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.5rem;
-    color: #38bdf8;
-    margin-bottom: 1rem;
-  }
-  #screen-desktop-block p {
-    font-size: 1.2rem;
-    color: #94a3b8;
-    max-width: 600px;
-  }
-
-  /* La pantalla de bloqueo solo se activa en computadoras (ver script abajo) */
+  /* Desktop block */
+  #screen-desktop-block { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #050510; color: #e8eef6; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  #screen-desktop-block h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: #38bdf8; margin-bottom: 1rem; }
+  #screen-desktop-block p { font-size: 1.2rem; color: #94a3b8; max-width: 600px; }
   html.desktop-blocked .screen { display: none !important; }
   html.desktop-blocked #screen-desktop-block { display: flex; }
+
+  /* Mobile tweaks */
+  @media (max-width: 600px) {
+    .screen { padding: 12px; }
+    #screen-ranking { padding-top: 4px; }
+    #screen-ranking h1 { font-size: 2.2rem; }
+    .ranking-card { padding: 12px; border-radius: 12px; }
+    .ranking-table { font-size: 0.85rem; }
+    .ranking-table th, .ranking-table td { padding: 8px 6px; }
+    .mode-grid { grid-template-columns: 1fr; gap: 12px; }
+    .mode-card { padding: 20px; }
+    .avatar-grid-1vs1 { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .avatar-emoji-1vs1 { font-size: 24px; }
+    .setup-card { padding: 16px; border-radius: 12px; }
+    .avatar-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .avatar-emoji { font-size: 40px; }
+    .avatar-card { padding: 10px; }
+    header { padding: 8px 12px; }
+    .game-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .game-header h1 { font-size: 1.2rem; }
+    .hud { font-size: 0.85rem; gap: 12px; }
+    .hud div { font-size: 0.85rem; }
+    .player-avatar-chip { width: 28px; height: 28px; font-size: 16px; }
+    #map-wrap { height: 28vh; }
+    #map-wrap-1vs1 { height: 28vh; }
+    .panel { padding: 14px; gap: 12px; }
+    .row { gap: 8px; flex-direction: column; align-items: stretch; }
+    .btn { padding: 14px 24px; font-size: 1rem; width: 100%; max-width: 100%; }
+    .result { padding: 12px; border-radius: 10px; }
+    .result h3 { font-size: 0.95rem; margin-bottom: 8px; }
+    .stat { font-size: 1.2rem; }
+    .reveal { font-size: 0.85rem; }
+    .hint { font-size: 0.8rem; }
+    .final-score { font-size: 3rem; }
+    .btn-restart { padding: 14px 28px; font-size: 1rem; width: 100%; max-width: 320px; }
+  }
+
+  @media (max-width: 400px) {
+    .avatar-grid-1vs1 { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .avatar-emoji-1vs1 { font-size: 22px; }
+    .avatar-card-1vs1 { padding: 4px; }
+    .final-score { font-size: 2.5rem; }
+    .mode-grid { gap: 10px; }
+    .setup-card { padding: 12px; }
+  }
 </style>
 <script>
-  // La experiencia es solo para celulares: el bloqueo se activa únicamente
-  // cuando el dispositivo es claramente una computadora.
   (function () {
     var ua = navigator.userAgent || '';
     var esMovil = /Android|iPhone|iPod|iPad|Mobile|Windows Phone|IEMobile|Opera Mini/i.test(ua);
@@ -250,38 +269,72 @@
   <p>Esta experiencia está diseñada exclusivamente para dispositivos móviles. Por favor, accedé desde tu celular para jugar.</p>
 </div>
 
-<!-- Pantalla de inicio -->
-<div id="screen-login" class="screen star-bg active">
+<!-- Pantalla inicial: RANKING + JUGAR -->
+<div id="screen-ranking" class="screen star-bg active">
   <h1>GEOSARMIENTO</h1>
-  <p>Adiviná dónde están estas ubicaciones de Capitán Sarmiento, Provincia de Buenos Aires.</p>
-  <div class="login-card">
-    <div class="input-name-group">
-      <label for="input-name">Tu nombre de usuario</label>
-      <input type="text" id="input-name" placeholder="Ej: NAHUEL" maxlength="12" value="NAHUEL">
+  <p class="subtitle">Capitán Sarmiento · Provincia de Buenos Aires · Cuna de la Bandera Bonaerense</p>
+
+  <div class="ranking-card">
+    <div class="ranking-title">
+      <h2>🏆 Ranking Global (Solo)</h2>
+      <span class="ranking-badge">Top 10</span>
     </div>
-    <h3 class="avatar-title">Elegí un avatar</h3>
-    <div class="avatar-grid" id="avatar-grid"></div>
-    <div class="mode-grid">
-      <div class="mode-card" id="btn-solo">
-        <h3>JUGAR SOLO</h3>
-        <p>5 rondas · Puntaje individual</p>
-      </div>
-      <div class="mode-card" id="btn-1vs1">
-        <h3>1 VS 1</h3>
-        <p>3 rondas · Dos jugadores</p>
-      </div>
+    <table class="ranking-table" id="ranking-table">
+      <thead>
+        <tr><th>Pos</th><th>Jugador</th><th>Puntos</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="ranking-empty" class="ranking-empty" style="display:none">Cargando ranking...</div>
+  </div>
+
+  <button class="btn-play" id="btn-jugar">JUGAR</button>
+  <p class="ranking-note">El ranking muestra solo partidas en modo <b>Solo</b> (15 seg / 5 rondas).</p>
+</div>
+
+<!-- Selección de modo -->
+<div id="screen-mode-select" class="screen star-bg">
+  <h1>GEOSARMIENTO</h1>
+  <p class="subtitle">Elegí cómo querés jugar</p>
+  <div class="mode-grid">
+    <div class="mode-card" id="btn-modo-solo">
+      <div class="mode-icon">🏃</div>
+      <h3>JUGAR SOLO</h3>
+      <p>5 rondas · Puntaje individual</p>
+      <p class="mode-detail">⏱ 15 segundos por ronda</p>
+    </div>
+    <div class="mode-card" id="btn-modo-1vs1">
+      <div class="mode-icon">⚔️</div>
+      <h3>1 VS 1</h3>
+      <p>3 rondas c/u · Dos jugadores</p>
+      <p class="mode-detail">⏱ 30 segundos por turno</p>
     </div>
   </div>
 </div>
 
-<!-- Pantalla setup 1vs1 -->
+<!-- Setup Solo -->
+<div id="screen-solo-setup" class="screen star-bg">
+  <h1>GEOSARMIENTO</h1>
+  <p class="subtitle">Modo Solo · 5 rondas · 15 seg por ronda</p>
+  <div class="setup-card">
+    <div class="input-group">
+      <label for="solo-name">Tu nombre</label>
+      <input type="text" id="solo-name" placeholder="Ej: NAHUEL" maxlength="12" value="NAHUEL">
+    </div>
+    <h3 class="avatar-title">Elegí un avatar</h3>
+    <div class="avatar-grid" id="solo-avatar-grid"></div>
+    <button class="btn-start-solo" id="btn-start-solo">EMPEZAR</button>
+  </div>
+</div>
+
+<!-- Setup 1vs1 -->
 <div id="screen-1vs1-setup" class="screen star-bg">
   <h1>1 VS 1</h1>
   <div class="players-card">
     <div class="player-setup">
       <div class="player-column">
         <div class="player-header"><h4>Jugador 1</h4></div>
-        <div class="input-name-group-1vs1">
+        <div class="input-group-1vs1">
           <label for="p1-name">Nombre</label>
           <input type="text" id="p1-name" placeholder="Jugador 1" maxlength="12" value="Jugador 1">
         </div>
@@ -290,7 +343,7 @@
       </div>
       <div class="player-column">
         <div class="player-header"><h4>Jugador 2</h4></div>
-        <div class="input-name-group-1vs1">
+        <div class="input-group-1vs1">
           <label for="p2-name">Nombre</label>
           <input type="text" id="p2-name" placeholder="Jugador 2" maxlength="12" value="Jugador 2">
         </div>
@@ -298,7 +351,7 @@
         <div class="avatar-grid-1vs1" id="p2-avatar-grid"></div>
       </div>
     </div>
-    <button class="btn-start-1vs1" id="btn-start-1vs1">Iniciar partida 1vs1</button>
+    <button class="btn-start-1vs1" id="btn-start-1vs1">INICIAR 1 VS 1</button>
   </div>
 </div>
 
@@ -315,7 +368,7 @@
       </div>
       <div class="hud">
         <div>Puntuación: <b id="total-score">0</b></div>
-        <div>Tiempo: <span id="timer">60s</span></div>
+        <div>Tiempo: <span id="timer">15s</span></div>
       </div>
     </div>
   </header>
@@ -358,7 +411,7 @@
       </div>
       <div class="hud">
         <div><b id="p1-score">0</b> / <b id="p2-score">0</b> puntos</div>
-        <div>Tiempo: <span id="timer-1vs1" class="hud">60s</span></div>
+        <div>Tiempo: <span id="timer-1vs1" class="hud">30s</span></div>
       </div>
     </div>
   </header>
@@ -392,7 +445,7 @@
   <div class="final-score">
     <span id="final-total">0</span><div class="label">puntos totales</div>
   </div>
-  <button class="btn" onclick="location.reload()">Jugar de nuevo</button>
+  <button class="btn-restart" onclick="location.reload()">Jugar de nuevo</button>
 </div>
 
 <!-- Pantalla final 1VS1 -->
@@ -401,11 +454,11 @@
   <div class="final-score">
     <span id="winner-name"></span><div class="label">GANADOR</div>
   </div>
-  <div style="margin: 20px 0; font-size: 1.1rem; color: #94a3b8;">
+  <div class="end-scores">
     <div id="final-p1">Jugador 1: <b id="final-p1-score">0</b> puntos</div>
     <div id="final-p2">Jugador 2: <b id="final-p2-score">0</b> puntos</div>
   </div>
-  <button class="btn" onclick="location.reload()">Jugar de nuevo</button>
+  <button class="btn-restart" onclick="location.reload()">Jugar de nuevo</button>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -429,6 +482,10 @@
     { emoji: '👨‍🦰', name: 'Barba roja' },
   ];
 
+  // Tiempos por modo
+  const TIMER_SOLO = 15;
+  const TIMER_1VS1 = 30;
+
   // ==================== ESTADO SOLO ====================
   let playerName = '';
   let playerAvatar = AVATARS[0].emoji;
@@ -440,26 +497,21 @@
   let realMarker = null;
   let distanceLine = null;
   let timerIntervalSolo = null;
-  let timeLeft = 60;
+  let timeLeft = TIMER_SOLO;
 
-  // ==================== ESTADO 1VS1 ====================
+  // ==================== ESTADO 1VS1 (API-backed) ====================
   let p1Name = 'Jugador 1';
   let p2Name = 'Jugador 2';
   let p1Avatar = AVATARS[0].emoji;
   let p2Avatar = AVATARS[1].emoji;
   let selectedP1Avatar = 0;
   let selectedP2Avatar = 1;
-  let p1Score = 0;
-  let p2Score = 0;
-  let round1vs1 = 0;
-  const maxRounds1vs1 = 3;
-  let currentTurn = 1;
-  let game1vs1Location = null;
+  let game1vs1Id = null;
   let marker1vs1 = null;
   let realMarker1vs1 = null;
   let distanceLine1vs1 = null;
   let timerInterval1vs1 = null;
-  let timeLeft1vs1 = 60;
+  let timeLeft1vs1 = TIMER_1VS1;
 
   // ==================== MAPAS ====================
   const map = L.map('map', {
@@ -499,17 +551,34 @@
     });
   }
 
+  function buildAvatarGrid1vs1(containerId, selectedIndex, onSelect) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+    AVATARS.forEach((avatar, index) => {
+      const card = document.createElement('div');
+      card.className = 'avatar-card-1vs1' + (index === selectedIndex ? ' selected' : '');
+      card.innerHTML = `<div class="avatar-emoji-1vs1">${avatar.emoji}</div>`;
+      card.title = avatar.name;
+      card.onclick = () => { onSelect(index); buildAvatarGrid1vs1(containerId, index, onSelect); };
+      container.appendChild(card);
+    });
+  }
+
   let selectedSoloAvatar = 0;
 
   function initAvatars() {
     buildAvatarGrid('avatar-grid', selectedSoloAvatar, (i) => { selectedSoloAvatar = i; playerAvatar = AVATARS[i].emoji; });
-    buildAvatarGrid('p1-avatar-grid', selectedP1Avatar, (i) => { selectedP1Avatar = i; p1Avatar = AVATARS[i].emoji; });
-    buildAvatarGrid('p2-avatar-grid', selectedP2Avatar, (i) => { selectedP2Avatar = i; p2Avatar = AVATARS[i].emoji; });
+    buildAvatarGrid('solo-avatar-grid', selectedSoloAvatar, (i) => { selectedSoloAvatar = i; playerAvatar = AVATARS[i].emoji; });
+    buildAvatarGrid1vs1('p1-avatar-grid', selectedP1Avatar, (i) => { selectedP1Avatar = i; p1Avatar = AVATARS[i].emoji; });
+    buildAvatarGrid1vs1('p2-avatar-grid', selectedP2Avatar, (i) => { selectedP2Avatar = i; p2Avatar = AVATARS[i].emoji; });
   }
 
   // ==================== PANTALLAS ====================
   const screens = {
-    login: document.getElementById('screen-login'),
+    ranking: document.getElementById('screen-ranking'),
+    modeSelect: document.getElementById('screen-mode-select'),
+    soloSetup: document.getElementById('screen-solo-setup'),
     setup1vs1: document.getElementById('screen-1vs1-setup'),
     game: document.getElementById('screen-game'),
     game1vs1: document.getElementById('screen-game-1vs1'),
@@ -522,16 +591,44 @@
     if(screens[name]) screens[name].classList.add('active');
   }
 
+  // ==================== RANKING ====================
+  async function loadRanking() {
+    const tbody = document.querySelector('#ranking-table tbody');
+    const empty = document.getElementById('ranking-empty');
+    if (!tbody) return;
+    try {
+      const res = await fetch('/api/leaderboard');
+      const data = await res.json();
+      tbody.innerHTML = '';
+      if (data.length === 0) {
+        if (empty) { empty.style.display = 'block'; empty.textContent = 'Aún no hay puntuaciones. ¡Sé el primero!'; }
+        return;
+      }
+      if (empty) empty.style.display = 'none';
+      data.forEach((row, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="pos">${index+1}</td><td class="name">${row.username}</td><td class="score">${row.score}</td>`;
+        tbody.appendChild(tr);
+      });
+    } catch (err) {
+      if (empty) { empty.style.display = 'block'; empty.textContent = 'No se pudo cargar el ranking.'; }
+    }
+  }
+
   // ==================== TIMER SOLO ====================
   function startTimer() {
     clearInterval(timerIntervalSolo);
-    timeLeft = 60;
+    timeLeft = TIMER_SOLO;
     const el = document.getElementById('timer');
-    if(el) el.textContent = '60s';
+    if(el) { el.textContent = TIMER_SOLO + 's'; el.classList.remove('warning', 'danger'); }
     timerIntervalSolo = setInterval(() => {
       timeLeft--;
       const el = document.getElementById('timer');
-      if(el) el.textContent = timeLeft + 's';
+      if(el) {
+        el.textContent = timeLeft + 's';
+        el.classList.toggle('warning', timeLeft <= 5 && timeLeft > 2);
+        el.classList.toggle('danger', timeLeft <= 2);
+      }
       if (timeLeft <= 0) {
         clearInterval(timerIntervalSolo);
         const btn = document.getElementById('btn-guess');
@@ -548,13 +645,17 @@
   // ==================== TIMER 1VS1 ====================
   function startTimer1vs1() {
     clearInterval(timerInterval1vs1);
-    timeLeft1vs1 = 60;
+    timeLeft1vs1 = TIMER_1VS1;
     const el = document.getElementById('timer-1vs1');
-    if(el) el.textContent = '60s';
+    if(el) { el.textContent = TIMER_1VS1 + 's'; el.classList.remove('warning', 'danger'); }
     timerInterval1vs1 = setInterval(() => {
       timeLeft1vs1--;
       const el = document.getElementById('timer-1vs1');
-      if(el) el.textContent = timeLeft1vs1 + 's';
+      if(el) {
+        el.textContent = timeLeft1vs1 + 's';
+        el.classList.toggle('warning', timeLeft1vs1 <= 8 && timeLeft1vs1 > 5);
+        el.classList.toggle('danger', timeLeft1vs1 <= 5);
+      }
       if (timeLeft1vs1 <= 0) {
         clearInterval(timerInterval1vs1);
         const btn = document.getElementById('btn-guess-1vs1');
@@ -582,7 +683,13 @@
     const pImg = document.getElementById('pano-img');
     if(pTitle) pTitle.textContent = currentLocation.name;
     if(pDesc) pDesc.textContent = currentLocation.description;
-    if(pImg) { pImg.src = currentLocation.image_url; pImg.alt = 'Vista de ' + currentLocation.name; }
+    if(pImg) {
+      pImg.classList.add('loading');
+      pImg.onload = () => pImg.classList.remove('loading');
+      pImg.onerror = () => { pImg.classList.remove('loading'); pImg.alt = 'Imagen no disponible'; };
+      pImg.src = currentLocation.image_url;
+      pImg.alt = 'Vista de ' + currentLocation.name;
+    }
 
     const result = document.getElementById('result');
     if(result) result.classList.remove('show');
@@ -685,7 +792,7 @@
   }
 
   function startSoloGame() {
-    const nameInput = document.getElementById('input-name');
+    const nameInput = document.getElementById('solo-name');
     const name = nameInput ? nameInput.value.trim() : '';
     if (!name) { if(nameInput) nameInput.focus(); return; }
     playerName = name;
@@ -722,58 +829,74 @@
 
   // ==================== LOGICA 1VS1 ====================
   async function loadLocation1vs1() {
+    if (!game1vs1Id) return;
     try {
-      const res = await fetch('/api/location');
-      game1vs1Location = await res.json();
+      const res = await fetch(`/api/game/1vs1/state?game_id=${game1vs1Id}`);
+      const data = await res.json();
+      if (data.game) {
+        const game = data.game;
+        game1vs1Location = data.location;
+        // Actualizar UI con estado del juego
+        const rn = document.getElementById('round-num-1vs1');
+        if(rn) rn.textContent = game.round;
+        const turnName = game.current_turn === 1 ? game.p1_name : game.p2_name;
+        const tn = document.getElementById('turn-name');
+        if(tn) tn.textContent = turnName;
+        const chip = document.getElementById('p1-avatar-chip');
+        if(chip) chip.textContent = game.current_turn === 1 ? game.p1_avatar : game.p2_avatar;
+        const p1s = document.getElementById('p1-score');
+        if(p1s) p1s.textContent = game.p1_score;
+        const p2s = document.getElementById('p2-score');
+        if(p2s) p2s.textContent = game.p2_score;
+        // Verificar fin
+        if (game.status === 'finished') { showEnd1vs1(); return; }
+      }
+
+      const pTitle = document.getElementById('pano-title-1vs1');
+      const pDesc = document.getElementById('pano-desc-1vs1');
+      const pImg = document.getElementById('pano-img-1vs1');
+      if(game1vs1Location) {
+        if(pTitle) pTitle.textContent = game1vs1Location.name;
+        if(pDesc) pDesc.textContent = game1vs1Location.description;
+        if(pImg) {
+          pImg.classList.add('loading');
+          pImg.onload = () => pImg.classList.remove('loading');
+          pImg.onerror = () => { pImg.classList.remove('loading'); pImg.alt = 'Imagen no disponible'; };
+          pImg.src = game1vs1Location.image_url;
+          pImg.alt = 'Vista de ' + game1vs1Location.name;
+        }
+      }
+
+      const result = document.getElementById('result-1vs1');
+      if(result) result.classList.remove('show');
+      const btnGuess = document.getElementById('btn-guess-1vs1');
+      if(btnGuess) btnGuess.disabled = false;
+      const btnNext = document.getElementById('btn-next-1vs1');
+      if(btnNext) btnNext.disabled = true;
+      const hint = document.getElementById('hint-1vs1');
+      if(hint) { hint.innerHTML = 'Hacé clic en el mapa para marcar dónde creés que está la imagen.'; hint.style.color = '#94a3b8'; }
+
+      if (marker1vs1) { map1vs1.removeLayer(marker1vs1); marker1vs1 = null; }
+      if (realMarker1vs1) { map1vs1.removeLayer(realMarker1vs1); realMarker1vs1 = null; }
+      if (distanceLine1vs1) { map1vs1.removeLayer(distanceLine1vs1); distanceLine1vs1 = null; }
+
+      map1vs1.setView(SARMIENTO_CENTER, 15);
+      map1vs1.invalidateSize();
+
+      if (document.getElementById('screen-game-1vs1').classList.contains('active')) startTimer1vs1();
     } catch (err) {
-      alert('Error cargando la ubicación: ' + err.message);
-      return;
+      alert('Error cargando estado: ' + err.message);
     }
-    const pTitle = document.getElementById('pano-title-1vs1');
-    const pDesc = document.getElementById('pano-desc-1vs1');
-    const pImg = document.getElementById('pano-img-1vs1');
-    if(pTitle) pTitle.textContent = game1vs1Location.name;
-    if(pDesc) pDesc.textContent = game1vs1Location.description;
-    if(pImg) { pImg.src = game1vs1Location.image_url; pImg.alt = 'Vista de ' + game1vs1Location.name; }
-
-    const result = document.getElementById('result-1vs1');
-    if(result) result.classList.remove('show');
-    const btnGuess = document.getElementById('btn-guess-1vs1');
-    if(btnGuess) btnGuess.disabled = false;
-    const btnNext = document.getElementById('btn-next-1vs1');
-    if(btnNext) btnNext.disabled = true;
-    const hint = document.getElementById('hint-1vs1');
-    if(hint) { hint.innerHTML = 'Hacé clic en el mapa para marcar dónde creés que está la imagen.'; hint.style.color = '#94a3b8'; }
-
-    if (marker1vs1) { map1vs1.removeLayer(marker1vs1); marker1vs1 = null; }
-    if (realMarker1vs1) { map1vs1.removeLayer(realMarker1vs1); realMarker1vs1 = null; }
-    if (distanceLine1vs1) { map1vs1.removeLayer(distanceLine1vs1); distanceLine1vs1 = null; }
-
-    map1vs1.setView(SARMIENTO_CENTER, 15);
-    map1vs1.invalidateSize();
-
-    if (document.getElementById('screen-game-1vs1').classList.contains('active')) startTimer1vs1();
   }
 
   async function nextTurn1vs1() {
-    round1vs1++;
-    const rn = document.getElementById('round-num-1vs1');
-    if(rn) rn.textContent = round1vs1;
-    if (round1vs1 > maxRounds1vs1) { showEnd1vs1(); return; }
-
-    currentTurn = (round1vs1 % 2 === 1) ? 1 : 2;
-    const turnName = currentTurn === 1 ? p1Name : p2Name;
-    const turnAvatar = currentTurn === 1 ? p1Avatar : p2Avatar;
-    const tn = document.getElementById('turn-name');
-    if(tn) tn.textContent = turnName;
-    const chip = document.getElementById('p1-avatar-chip');
-    if(chip) chip.textContent = turnAvatar;
-
+    if (!game1vs1Id) return;
+    // El estado (turno, ronda) viene del servidor vía loadLocation1vs1
     await loadLocation1vs1();
   }
 
   async function submitGuess1vs1() {
-    if (!marker1vs1) {
+    if (!marker1vs1 || !game1vs1Id) {
       const hint = document.getElementById('hint-1vs1');
       if(hint) { hint.innerHTML = '⚠️ Primero hacé clic en el mapa para marcar tu apuesta.'; hint.style.color = '#f87171'; }
       return;
@@ -786,24 +909,26 @@
     const lng = marker1vs1.getLatLng().lng;
 
     try {
-      const res = await fetch('/api/guess', {
+      const res = await fetch('/api/game/1vs1/guess', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ location_id: game1vs1Location.id, lat: lat, lng: lng })
+        body: JSON.stringify({ game_id: game1vs1Id, lat: lat, lng: lng })
       });
       const data = await res.json();
       if (!res.ok || data.error) {
         throw new Error(data.error || 'No se pudo calcular la apuesta (HTTP ' + res.status + ')');
       }
 
-      const points = data.score;
-      if (currentTurn === 1) { p1Score += points; const el = document.getElementById('p1-score'); if(el) el.textContent = p1Score; }
-      else { p2Score += points; const el = document.getElementById('p2-score'); if(el) el.textContent = p2Score; }
+      // Actualizar scores desde la respuesta
+      const p1s = document.getElementById('p1-score');
+      if(p1s) p1s.textContent = data.game.p1_score;
+      const p2s = document.getElementById('p2-score');
+      if(p2s) p2s.textContent = data.game.p2_score;
 
       const dist = document.getElementById('dist-text-1vs1');
       if(dist) dist.textContent = data.distance_km.toFixed(2) + ' km';
       const score = document.getElementById('round-score-1vs1');
-      if(score) score.textContent = points;
+      if(score) score.textContent = data.score;
 
       const reveal = document.getElementById('reveal-1vs1');
       if(reveal) reveal.innerHTML =
@@ -839,15 +964,25 @@
     }
   }
 
-  function showEnd1vs1() {
+  async function showEnd1vs1() {
     stopTimer1vs1();
-    const winner = p1Score >= p2Score ? p1Name : p2Name;
-    const wn = document.getElementById('winner-name');
-    if(wn) wn.textContent = winner;
-    const p1s = document.getElementById('final-p1-score');
-    if(p1s) p1s.textContent = p1Score;
-    const p2s = document.getElementById('final-p2-score');
-    if(p2s) p2s.textContent = p2Score;
+    if (!game1vs1Id) { showScreen('end1vs1'); return; }
+    try {
+      const res = await fetch(`/api/game/1vs1/state?game_id=${game1vs1Id}`);
+      const data = await res.json();
+      if (data.game) {
+        const game = data.game;
+        const winner = game.p1_score >= game.p2_score ? game.p1_name : game.p2_name;
+        const wn = document.getElementById('winner-name');
+        if(wn) wn.textContent = winner;
+        const p1s = document.getElementById('final-p1-score');
+        if(p1s) p1s.textContent = game.p1_score;
+        const p2s = document.getElementById('final-p2-score');
+        if(p2s) p2s.textContent = game.p2_score;
+      }
+    } catch (err) {
+      console.error('Error cargando final:', err);
+    }
     showScreen('end1vs1');
   }
 
@@ -859,27 +994,28 @@
     p1Avatar = AVATARS[selectedP1Avatar].emoji;
     p2Avatar = AVATARS[selectedP2Avatar].emoji;
 
-    const p1sl = document.getElementById('p1-score-label');
-    if(p1sl) p1sl.textContent = p1Name;
-    const p2sl = document.getElementById('p2-score-label');
-    if(p2sl) p2sl.textContent = p2Name;
-    const tn = document.getElementById('turn-name');
-    if(tn) tn.textContent = p1Name;
-    const chip = document.getElementById('p1-avatar-chip');
-    if(chip) chip.textContent = p1Avatar;
-
-    p1Score = 0;
-    p2Score = 0;
-    const ps1 = document.getElementById('p1-score');
-    if(ps1) ps1.textContent = '0';
-    const ps2 = document.getElementById('p2-score');
-    if(ps2) ps2.textContent = '0';
-
-    round1vs1 = 0;
-    currentTurn = 1;
-    showScreen('game1vs1');
-    setTimeout(() => { map1vs1.invalidateSize(); }, 100);
-    nextTurn1vs1();
+    // Crear partida en Supabase
+    fetch('/api/game/1vs1/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p1_name: p1Name, p1_avatar: p1Avatar, p2_name: p2Name, p2_avatar: p2Avatar })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.game_id) {
+        game1vs1Id = data.game_id;
+        const tn = document.getElementById('turn-name');
+        if(tn) tn.textContent = p1Name;
+        const chip = document.getElementById('p1-avatar-chip');
+        if(chip) chip.textContent = p1Avatar;
+        showScreen('game1vs1');
+        setTimeout(() => { map1vs1.invalidateSize(); }, 100);
+        loadLocation1vs1();
+      } else {
+        alert('Error creando partida: ' + (data.error || 'desconocido'));
+      }
+    })
+    .catch(err => alert('Error: ' + err.message));
   }
 
   map1vs1.on('click', (e) => {
@@ -905,11 +1041,18 @@
   const chip = document.getElementById('player-avatar-chip');
   if(chip) chip.textContent = playerAvatar;
 
-  document.getElementById('btn-solo').addEventListener('click', startSoloGame);
-  document.getElementById('btn-1vs1').addEventListener('click', function() { showScreen('setup1vs1'); });
+  // Event listeners
+  document.getElementById('btn-jugar').addEventListener('click', function() { showScreen('modeSelect'); });
+  document.getElementById('btn-modo-solo').addEventListener('click', function() { showScreen('soloSetup'); });
+  document.getElementById('btn-modo-1vs1').addEventListener('click', function() { showScreen('setup1vs1'); });
+  document.getElementById('btn-start-solo').addEventListener('click', startSoloGame);
   document.getElementById('btn-start-1vs1').addEventListener('click', start1vs1Game);
 
-  showScreen('login');
+  // Cargar ranking al inicio
+  loadRanking();
+
+  // Pantalla inicial
+  showScreen('ranking');
 })();
 </script>
 </body>
