@@ -360,26 +360,26 @@ INDEX_HTML = """<!doctype html>
   header { background: #0b3d62; color: #fff; padding: 12px 16px; text-align: center; }
   header h1 { margin: 0; font-size: 1.1rem; }
   header p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.9; }
-  #map { height: 70vh; width: 100%; background: #cfe0ee; display: none; }
+  #map { height: 50vh; width: 100%; background: #cfe0ee; display: none; }
   .panel { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
-  .row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
-  .meta { flex: 1; min-width: 220px; }
+  .row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .meta { flex: 1; min-width: 220px; text-align: center; }
   .meta h2 { margin: 0 0 4px; font-size: 1.15rem; }
   .meta p { margin: 0; font-size: 0.9rem; color: #444; }
   .pano-card { border: 2px solid #0b3d62; border-radius: 8px; background: #ddd; width: 260px; height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.8rem; color: #0b3d62; text-align: center; padding: 6px; }
-  button { background: #0b3d62; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-size: 0.95rem; cursor: pointer; }
+  button { background: #0b3d62; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-size: 1rem; cursor: pointer; min-width: 140px; }
   button:hover { background: #093452; }
   button.secondary { background: #8a9aa8; }
   button.secondary:hover { background: #7a8a98; }
   button:disabled { opacity: 0.6; cursor: not-allowed; }
-  .result { margin-top: 14px; padding: 12px; border-radius: 8px; display: none; background: #fff; border: 1px solid #d8e2ea; }
+  .result { margin-top: 14px; padding: 12px; border-radius: 8px; display: none; background: #fff; border: 1px solid #d8e2ea; text-align: center; }
   .result.show { display: block; }
   .distance, .score { font-size: 1.25rem; font-weight: 700; }
   .distance { color: #0b3d62; }
   .score { color: #166534; }
   .reveal { margin-top: 10px; font-size: 0.9rem; color: #444; }
   .reveal b { color: #0b3d62; }
-  .hint { font-size: 0.85rem; color: #666; margin-top: 6px; }
+  .hint { font-size: 0.85rem; color: #666; margin-top: 6px; text-align: center; }
 
   /* Login & Leaderboard Styles */
   #auth-screen, #leaderboard-screen {
@@ -388,10 +388,19 @@ INDEX_HTML = """<!doctype html>
     align-items: center; justify-content: center; z-index: 1000;
   }
   .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 90%; }
-  input { padding: 10px; width: 80%; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+  input { padding: 12px; width: 80%; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
   table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
   th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
   th { color: #0b3d62; }
+
+  /* Media Queries for Mobile */
+  @media (max-width: 600px) {
+    #map { height: 40vh; }
+    .row { flex-direction: column; text-align: center; }
+    .meta { margin-bottom: 1rem; }
+    .pano-card { width: 100%; max-width: 300px; }
+    button { width: 100%; }
+  }
 </style>
 </head>
 <body>
