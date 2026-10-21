@@ -112,10 +112,6 @@
     #map-wrap { height: 25vh; }
     #map { height: 100%; width: 100%; }
     
-    /* Panorama image */
-    #pano-card { height: 200px; max-width: 100%; padding: 10px; }
-    #pano-img { max-height: 200px; }
-    
     /* Controls panel */
     .panel { padding: 12px; gap: 12px; }
     .row { gap: 8px; flex-direction: column; align-items: stretch; }
@@ -158,8 +154,6 @@
     .avatar-grid-1vs1 { grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .avatar-emoji-1vs1 { font-size: 22px; }
     .avatar-card-1vs1 { padding: 4px; }
-    #pano-card { height: 180px; }
-    #pano-img { max-height: 180px; }
     #map-wrap { height: 22vh; }
     .final-score { font-size: 2.5rem; }
     .mode-grid { gap: 10px; }
@@ -179,9 +173,18 @@
   #map-wrap { height: 40vh; width: 100%; background: #cfe0ee; }
   #map { height: 100%; width: 100%; }
 
-  #panorama-section { padding: 16px; background: #050510; border-bottom: 1px solid #334155; color: #e8eef6; }
-  #pano-card { border: 2px solid #38bdf8; border-radius: 12px; background: #050510; width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; display: flex; align-items: center; justify-content: center; overflow: visible; }
-  #pano-img { width: 100%; height: auto; object-fit: contain; border-radius: 8px; background: #050510; display: block; }
+  #panorama-section, #panorama-section-1vs1 { padding: 16px; background: #050510; border-bottom: 1px solid #334155; color: #e8eef6; }
+  #pano-card, #pano-card-1vs1 { border: 2px solid #38bdf8; border-radius: 12px; background: #050510; width: 100%; max-width: 900px; margin: 0 auto; padding: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #pano-img, #pano-img-1vs1 { width: auto; height: auto; max-width: 100%; max-height: 55vh; object-fit: contain; border-radius: 8px; background: #050510; display: block; }
+
+  /* Ajustes de la foto panorámica en celulares (van después de las reglas base) */
+  @media (max-width: 600px) {
+    #pano-card, #pano-card-1vs1 { max-width: 100%; padding: 6px; }
+    #pano-img, #pano-img-1vs1 { max-height: 30vh; }
+  }
+  @media (max-width: 400px) {
+    #pano-img, #pano-img-1vs1 { max-height: 26vh; }
+  }
 
   .panel { padding: 20px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #050510; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; width: 100%; }
