@@ -412,10 +412,13 @@
 (function() {
   // ==================== CONFIG ====================
   const SARMIENTO_CENTER = [-34.1740, -59.7910];
+  // Límites del ejido urbano de Capitán Sarmiento (OSM), más amplios que el centro histórico
   const sarmientoBounds = [
-    [-34.1830, -59.8030],
-    [-34.1610, -59.7770]
+    [-34.1880, -59.8158], // Suroeste
+    [-34.1413, -59.7601]  // Noreste
   ];
+  // Centro del área de juego, para el círculo de referencia
+  const AREA_CENTER = [-34.1647, -59.7880];
 
   const AVATARS = [
     { emoji: '👦', name: 'Chico naranja' },
@@ -470,28 +473,28 @@
 
   // ==================== MAPAS ====================
   const map = L.map('map', {
-    zoomControl: true, minZoom: 14, maxZoom: 18,
+    zoomControl: true, minZoom: 13, maxZoom: 18,
     maxBounds: sarmientoBounds, maxBoundsViscosity: 1.0
   });
   L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
     subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
     maxZoom: 20, attribution: '© Google'
   }).addTo(map);
-  map.setView(SARMIENTO_CENTER, 15);
+  map.setView(SARMIENTO_CENTER, 14);
   map.invalidateSize();
-  L.circle(SARMIENTO_CENTER, { color: '#38bdf8', fillColor: '#38bdf8', fillOpacity: 0.1, radius: 2000 }).addTo(map);
+  L.circle(AREA_CENTER, { color: '#38bdf8', fillColor: '#38bdf8', fillOpacity: 0.1, radius: 2600 }).addTo(map);
 
   const map1vs1 = L.map('map-1vs1', {
-    zoomControl: true, minZoom: 14, maxZoom: 18,
+    zoomControl: true, minZoom: 13, maxZoom: 18,
     maxBounds: sarmientoBounds, maxBoundsViscosity: 1.0
   });
   L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
     subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
     maxZoom: 20, attribution: '© Google'
   }).addTo(map1vs1);
-  map1vs1.setView(SARMIENTO_CENTER, 15);
+  map1vs1.setView(SARMIENTO_CENTER, 14);
   map1vs1.invalidateSize();
-  L.circle(SARMIENTO_CENTER, { color: '#38bdf8', fillColor: '#38bdf8', fillOpacity: 0.1, radius: 2000 }).addTo(map1vs1);
+  L.circle(AREA_CENTER, { color: '#38bdf8', fillColor: '#38bdf8', fillOpacity: 0.1, radius: 2600 }).addTo(map1vs1);
 
   // ==================== AVATARS ====================
   function buildAvatarGrid(containerId, selectedIndex, onSelect) {
@@ -606,7 +609,7 @@
     if (realMarker) { map.removeLayer(realMarker); realMarker = null; }
     if (distanceLine) { map.removeLayer(distanceLine); distanceLine = null; }
 
-    map.setView(SARMIENTO_CENTER, 15);
+    map.setView(SARMIENTO_CENTER, 14);
     map.invalidateSize();
 
     if (document.getElementById('screen-game').classList.contains('active')) startTimer();
@@ -759,7 +762,7 @@
     if (realMarker1vs1) { map1vs1.removeLayer(realMarker1vs1); realMarker1vs1 = null; }
     if (distanceLine1vs1) { map1vs1.removeLayer(distanceLine1vs1); distanceLine1vs1 = null; }
 
-    map1vs1.setView(SARMIENTO_CENTER, 15);
+    map1vs1.setView(SARMIENTO_CENTER, 14);
     map1vs1.invalidateSize();
 
     if (document.getElementById('screen-game-1vs1').classList.contains('active')) startTimer1vs1();
