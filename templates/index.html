@@ -224,12 +224,25 @@
     max-width: 600px;
   }
 
-  /* Desktop view is blocked by default if the block screen is active */
-  body.desktop-blocked .screen { display: none !important; }
-  body.desktop-blocked #screen-desktop-block { display: flex; }
+  /* La pantalla de bloqueo solo se activa en computadoras (ver script abajo) */
+  html.desktop-blocked .screen { display: none !important; }
+  html.desktop-blocked #screen-desktop-block { display: flex; }
 </style>
+<script>
+  // La experiencia es solo para celulares: el bloqueo se activa únicamente
+  // cuando el dispositivo es claramente una computadora.
+  (function () {
+    var ua = navigator.userAgent || '';
+    var esMovil = /Android|iPhone|iPod|iPad|Mobile|Windows Phone|IEMobile|Opera Mini/i.test(ua);
+    var tieneTactil = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+    var punteroGrueso = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (!esMovil && !tieneTactil && !punteroGrueso) {
+      document.documentElement.classList.add('desktop-blocked');
+    }
+  })();
+</script>
 </head>
-<body class="desktop-blocked">
+<body>
 
 <!-- Pantalla de bloqueo para computadoras -->
 <div id="screen-desktop-block">
