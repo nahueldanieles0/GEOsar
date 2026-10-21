@@ -622,11 +622,5 @@ def index():
     return render_template('index.html')
 
 
-@app.get("/qr_generator.html")
-def qr_generator():
-    """Sirve el generador de código QR para compartir el juego."""
-    return send_from_directory(".", "qr_generator.html")
-
-
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

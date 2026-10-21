@@ -270,10 +270,6 @@
         <h3>1 VS 1</h3>
         <p>3 rondas · Dos jugadores</p>
       </div>
-      <div class="mode-card" id="btn-qr">
-        <h3>JUGAR DESDE CELULAR</h3>
-        <p>Genera QR · Comparte con amigos</p>
-      </div>
     </div>
   </div>
 </div>
@@ -906,7 +902,6 @@
   document.getElementById('btn-solo').addEventListener('click', startSoloGame);
   document.getElementById('btn-1vs1').addEventListener('click', function() { showScreen('setup1vs1'); });
   document.getElementById('btn-start-1vs1').addEventListener('click', start1vs1Game);
-  document.getElementById('btn-qr').addEventListener('click', function() { window.open('qr_generator.html', '_blank'); });
 
   showScreen('login');
 })();
