@@ -112,19 +112,110 @@ def get_leaderboard():
 # Ubicaciones (Capitán Sarmiento)
 # ---------------------------------------------------------------------------
 LOCATIONS = [
-    {"id": "plaza_san_martin", "name": "Plaza San Martín", "lat": -34.17111, "lng": -59.79361, "image_url": "/staticimg/plaza san martin.jpg", "description": "Plaza principal y corazón de Capitán Sarmiento, cuna de la Bandera Bonaerense."},
-    {"id": "estacion", "name": "La Estación", "lat": -34.17528, "lng": -59.79333, "image_url": "/staticimg/estacion.jpg", "description": "Antigua estación del Ferrocarril General Belgrano."},
-    {"id": "iglesia", "name": "Iglesia", "lat": -34.17611, "lng": -59.79306, "image_url": "/staticimg/iglesia.jpg", "description": "Iglesia del pueblo, cercana a la plaza principal."},
-    {"id": "casa_de_cultura", "name": "Centro de Cultura", "lat": -34.16861, "lng": -59.78750, "image_url": "/staticimg/casa de cultura.jpg", "description": "Espacio cultural y artístico de Capitán Sarmiento."},
-    {"id": "hospital", "name": "Hospital San Carlos", "lat": -34.17923, "lng": -59.79974, "image_url": "/staticimg/hospital.jpg", "description": "Hospital del pueblo, centro de salud de la comunidad."},
-    {"id": "monumento_perro", "name": "Estatua del Perro", "lat": -34.17167, "lng": -59.79111, "image_url": "/staticimg/monumento perro.jpg", "description": "Monumento emblemático del pueblo de Capitán Sarmiento."},
-    {"id": "efecto", "name": "Efecto", "lat": -34.1666203, "lng": -59.7952532, "image_url": "/staticimg/efecto.jpg", "description": "Ubicación Efecto en Capitán Sarmiento."},
-    {"id": "escuela1", "name": "Escuela 1", "lat": -34.177613, "lng": -59.7902876, "image_url": "/staticimg/escuela1.jpg", "description": "Escuela 1 de Capitán Sarmiento."},
-    {"id": "meencanta", "name": "Me Encanta", "lat": -34.1769326, "lng": -59.7896087, "image_url": "/staticimg/meencanta.jpg", "description": "Lugar Me Encanta en Capitán Sarmiento."},
-    {"id": "sancarlos", "name": "San Carlos", "lat": -34.1796164, "lng": -59.796205, "image_url": "/staticimg/sancarlos.jpg", "description": "San Carlos en Capitán Sarmiento."},
-    {"id": "sparta", "name": "Sparta", "lat": -34.1769244, "lng": -59.7927406, "image_url": "/staticimg/sparta.jpg", "description": "Sparta en Capitán Sarmiento."},
-    {"id": "surita", "name": "Surita", "lat": -34.1626944, "lng": -59.7784964, "image_url": "/staticimg/surita.jpg", "description": "Surita en Capitán Sarmiento."},
-    {"id": "techada", "name": "Techada", "lat": -34.1656213, "lng": -59.7882852, "image_url": "/staticimg/techada.jpg", "description": "Techada en Capitán Sarmiento."},
+    {
+        "id": "plaza_san_martin",
+        "name": "Plaza San Martín",
+        "lat": -34.17111,
+        "lng": -59.79361,
+        "image_url": "/staticimg/plaza-san-martin.jpg",
+        "description": "Plaza principal y corazón de Capitán Sarmiento, cuna de la Bandera Bonaerense.",
+    },
+    {
+        "id": "estacion",
+        "name": "La Estación",
+        "lat": -34.17528,
+        "lng": -59.79333,
+        "image_url": "/staticimg/estacion.jpg",
+        "description": "Antigua estación del Ferrocarril General Belgrano.",
+    },
+    {
+        "id": "iglesia",
+        "name": "Iglesia",
+        "lat": -34.17611,
+        "lng": -59.79306,
+        "image_url": "/staticimg/iglesia.jpg",
+        "description": "Iglesia del pueblo, cercana a la plaza principal.",
+    },
+    {
+        "id": "casa_de_cultura",
+        "name": "Centro de Cultura",
+        "lat": -34.16861,
+        "lng": -59.78750,
+        "image_url": "/staticimg/casa-de-cultura.jpg",
+        "description": "Espacio cultural y artístico de Capitán Sarmiento.",
+    },
+    {
+        "id": "hospital",
+        "name": "Hospital San Carlos",
+        "lat": -34.17923,
+        "lng": -59.79974,
+        "image_url": "/staticimg/hospital.jpg",
+        "description": "Hospital del pueblo, centro de salud de la comunidad.",
+    },
+    {
+        "id": "monumento_perro",
+        "name": "Estatua del Perro",
+        "lat": -34.17167,
+        "lng": -59.79111,
+        "image_url": "/staticimg/monumento-perro.jpg",
+        "description": "Monumento emblemático del pueblo de Capitán Sarmiento.",
+    },
+    {
+        "id": "efecto",
+        "name": "Efecto",
+        "lat": -34.1666203,
+        "lng": -59.7952532,
+        "image_url": "/staticimg/efecto.jpg",
+        "description": "Ubicación Efecto en Capitán Sarmiento.",
+    },
+    {
+        "id": "escuela1",
+        "name": "Escuela 1",
+        "lat": -34.177613,
+        "lng": -59.7902876,
+        "image_url": "/staticimg/escuela1.jpg",
+        "description": "Escuela 1 de Capitán Sarmiento.",
+    },
+    {
+        "id": "meencanta",
+        "name": "Me Encanta",
+        "lat": -34.1769326,
+        "lng": -59.7896087,
+        "image_url": "/staticimg/meencanta.jpg",
+        "description": "Lugar Me Encanta en Capitán Sarmiento.",
+    },
+    {
+        "id": "sancarlos",
+        "name": "San Carlos",
+        "lat": -34.1796164,
+        "lng": -59.796205,
+        "image_url": "/staticimg/sancarlos.jpg",
+        "description": "San Carlos en Capitán Sarmiento.",
+    },
+    {
+        "id": "sparta",
+        "name": "Sparta",
+        "lat": -34.1769244,
+        "lng": -59.7927406,
+        "image_url": "/staticimg/sparta.jpg",
+        "description": "Sparta en Capitán Sarmiento.",
+    },
+    {
+        "id": "surita",
+        "name": "Surita",
+        "lat": -34.1626944,
+        "lng": -59.7784964,
+        "image_url": "/staticimg/surita.jpg",
+        "description": "Surita en Capitán Sarmiento.",
+    },
+    {
+        "id": "techada",
+        "name": "Techada",
+        "lat": -34.1656213,
+        "lng": -59.7882852,
+        "image_url": "/staticimg/techada.jpg",
+        "description": "Techada en Capitán Sarmiento.",
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -219,11 +310,31 @@ def set_game_location(game_id, location_id):
 # ---------------------------------------------------------------------------
 @app.get("/api/location")
 def get_random_location():
-    location = random.choice(LOCATIONS)
-    return jsonify({
-        "id": location["id"], "name": location["name"],
-        "description": location["description"], "image_url": location["image_url"]
-    })
+    """
+    Envía una ubicación al azar al cliente SIN revelar latitud ni longitud.
+    El cliente recibe solo el id, nombre, descripción y la URL panorámica pública.
+
+    Acepta ?exclude=id1,id2,... para no repetir ubicaciones ya usadas en la partida.
+    """
+    excluidas = {
+        x.strip()
+        for x in (request.args.get("exclude") or "").split(",")
+        if x.strip()
+    }
+    disponibles = [l for l in LOCATIONS if l["id"] not in excluidas]
+    if not disponibles:
+        # Ya se usaron todas: reiniciamos el ciclo para no romper la partida
+        disponibles = LOCATIONS
+
+    location = random.choice(disponibles)
+    return jsonify(
+        {
+            "id": location["id"],
+            "name": location["name"],
+            "description": location["description"],
+            "image_url": location["image_url"],
+        }
+    )
 
 @app.post("/api/guess")
 def submit_guess():
@@ -385,78 +496,7 @@ def guess_1vs1():
         "game": updated_game
     })
 
-# ---------------------------------------------------------------------------
-# Endpoints existentes (Solo)
-# ---------------------------------------------------------------------------
-@app.post("/api/user")
-def handle_user():
-    data = request.get_json(silent=True) or {}
-    username = data.get("username", "").strip().lower()
-    if not username: return jsonify({"error": "El nombre de usuario es requerido"}), 400
-    if not supabase: return jsonify({"error": "Supabase no configurado"}), 500
 
-    resp = supabase.table("profiles").select("*").eq("username", username).execute()
-    user = resp.data[0] if resp.data else None
-    if not user:
-        new_user = supabase.table("profiles").insert({"username": username}).execute()
-        user = new_user.data[0] if new_user.data else None
-    return jsonify({"user": user})
-
-@app.get("/api/leaderboard")
-def get_leaderboard():
-    if not supabase: return jsonify({"error": "Supabase no configurado"}), 500
-    resp = supabase.table("scores").select("score, profiles(username)").order("score", desc=True).limit(10).execute()
-    lb = [{"username": e["profiles"]["username"] if e["profiles"] else "Anónimo", "score": e["score"]} for e in resp.data]
-    return jsonify(lb)
-
-@app.get("/api/location")
-def get_random_location():
-    loc = random.choice(LOCATIONS)
-    return jsonify({"id": loc["id"], "name": loc["name"], "description": loc["description"], "image_url": loc["image_url"]})
-
-@app.post("/api/guess")
-def submit_guess():
-    data = request.get_json(silent=True) or {}
-    location_id = data.get("location_id")
-    user_id = data.get("user_id")
-    try:
-        guess_lat = float(data.get("lat")); guess_lng = float(data.get("lng"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "lat y lng deben ser números válidos"}), 400
-    if not user_id: return jsonify({"error": "user_id requerido"}), 400
-
-    location = next((l for l in LOCATIONS if l["id"] == location_id), None)
-    if not location: return jsonify({"error": "location_id no válido"}), 404
-
-    dist = haversine(data["lat"], data["lng"], location["lat"], location["lng"])
-    score = compute_score(dist)
-
-    if supabase:
-        try:
-            supabase.table("scores").insert({"user_id": user_id, "score": score,
-                "distance_km": dist, "location_id": location_id}).execute()
-        except Exception as e:
-            print(f"Error guardando score: {e}")
-
-    return jsonify({"distance_km": round(dist, 2), "score": score,
-        "location": {"id": location["id"], "name": location["name"],
-                     "lat": location["lat"], "lng": location["lng"],
-                     "description": location["description"], "image_url": location["image_url"]}})
-
-# ---------------------------------------------------------------------------
-# Static files & index
-# ---------------------------------------------------------------------------
-@app.get("/staticimg/<path:filename>")
-def staticimg(filename): return send_from_directory("staticimg", filename)
-
-@app.get("/logo.png")
-def logo(): return send_from_directory(".", "logo.png")
-
-@app.get("/favicon.ico")
-def favicon(): return send_from_directory(".", "favicon.ico")
-
-@app.get("/qr_generator.html")
-def qr_generator(): return send_from_directory(".", "qr_generator.html")
 
 @app.get("/")
 def index(): return render_template("index.html")

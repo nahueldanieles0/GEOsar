@@ -134,6 +134,90 @@
   .btn-start-1vs1:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
   .btn-start-1vs1:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
+  /* ===== MOBILE OPTIMIZATION ===== */
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    .screen { padding: 10px; }
+    
+    /* Login screen */
+    .login-card { padding: 16px; border-radius: 12px; }
+    .login-card input { padding: 12px; font-size: 1rem; }
+    .avatar-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .avatar-emoji { font-size: 40px; }
+    .avatar-card { padding: 10px; }
+    
+    /* Mode selection */
+    .mode-grid { grid-template-columns: 1fr; gap: 12px; max-width: 100%; }
+    .mode-card { padding: 20px; }
+    .mode-card h3 { font-size: 1.3rem; }
+    
+    /* 1vs1 setup */
+    #screen-1vs1-setup h1 { font-size: 2rem; }
+    .players-card { padding: 16px; border-radius: 12px; }
+    .player-setup { grid-template-columns: 1fr; gap: 20px; }
+    .avatar-grid-1vs1 { grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 100%; }
+    .avatar-card-1vs1 { padding: 6px; }
+    .avatar-emoji-1vs1 { font-size: 26px; }
+    
+    /* Game header */
+    header { padding: 8px 12px; }
+    .game-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .game-header h1 { font-size: 1.2rem; }
+    .hud { font-size: 0.85rem; gap: 12px; }
+    .hud div { font-size: 0.85rem; }
+    .player-avatar-chip { width: 30px; height: 30px; font-size: 16px; }
+    
+    /* Map */
+    #map-wrap { height: 25vh; }
+    #map { height: 100%; width: 100%; }
+    
+    /* Controls panel */
+    .panel { padding: 12px; gap: 12px; }
+    .row { gap: 8px; flex-direction: column; align-items: stretch; }
+    button { padding: 12px 24px; font-size: 1rem; width: 100%; max-width: 100%; }
+    
+    /* Result panel */
+    .result { padding: 12px; border-radius: 10px; }
+    .result h3 { font-size: 0.95rem; margin-bottom: 8px; }
+    .stat { font-size: 1.2rem; }
+    .reveal { font-size: 0.85rem; }
+    
+    /* Hint */
+    .hint { font-size: 0.8rem; }
+    
+    /* End screens */
+    #screen-end h1, #screen-end-1vs1 h1 { font-size: 2rem; }
+    .final-score { font-size: 3rem; margin: 12px 0; }
+    .final-score .label { font-size: 1rem; }
+    
+    /* Header in game */
+    .player-info { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .player-info h1 { font-size: 1.2rem; margin: 0; }
+    .player-name { font-size: 0.85rem; }
+    .player-avatar-chip { width: 30px; height: 30px; font-size: 16px; }
+    
+    /* HUD */
+    .hud { flex-wrap: wrap; }
+    .hud div { margin-bottom: 4px; }
+    
+    /* Map container */
+    #map-wrap { width: 100%; }
+    
+    /* Ensure text is readable */
+    h1, h2, h3, h4 { word-wrap: break-word; }
+    p { word-wrap: break-word; }
+  }
+  
+  /* Extra small phones */
+  @media (max-width: 400px) {
+    .avatar-grid-1vs1 { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .avatar-emoji-1vs1 { font-size: 22px; }
+    .avatar-card-1vs1 { padding: 4px; }
+    #map-wrap { height: 22vh; }
+    .final-score { font-size: 2.5rem; }
+    .mode-grid { gap: 10px; }
+    .login-card { padding: 12px; }
+
 /* ===== PANTALLAS DE JUEGO ===== */
   #screen-game, #screen-game-1vs1 { padding: 0; }
   header { background: #050510; border-bottom: 1px solid #334155; padding: 10px 20px; position: sticky; top: 0; z-index: 10; }
@@ -156,14 +240,18 @@
   #map-wrap-1vs1 { height: 40vh; width: 100%; background: #cfe0ee; }
   #map-1vs1 { height: 100%; width: 100%; }
 
-  #panorama-section { padding: 16px; background: #050510; border-bottom: 1px solid #334155; color: #e8eef6; }
-  #pano-card { border: 2px solid #38bdf8; border-radius: 12px; background: #050510; width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; display: flex; align-items: center; justify-content: center; overflow: visible; }
-  #pano-img { width: 100%; height: auto; object-fit: contain; border-radius: 8px; background: #050510; display: block; transition: opacity 0.3s ease; }
-  #pano-img.loading { opacity: 0.4; }
-  #panorama-section-1vs1 { padding: 16px; background: #050510; border-bottom: 1px solid #334155; color: #e8eef6; }
-  #pano-card-1vs1 { border: 2px solid #38bdf8; border-radius: 12px; background: #050510; width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; display: flex; align-items: center; justify-content: center; overflow: visible; }
-  #pano-img-1vs1 { width: 100%; height: auto; object-fit: contain; border-radius: 8px; background: #050510; display: block; transition: opacity 0.3s ease; }
-  #pano-img-1vs1.loading { opacity: 0.4; }
+  #panorama-section, #panorama-section-1vs1 { padding: 16px; background: #050510; border-bottom: 1px solid #334155; color: #e8eef6; }
+  #pano-card, #pano-card-1vs1 { border: 2px solid #38bdf8; border-radius: 12px; background: #050510; width: 100%; max-width: 900px; margin: 0 auto; padding: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #pano-img, #pano-img-1vs1 { width: auto; height: auto; max-width: 100%; max-height: 55vh; object-fit: contain; border-radius: 8px; background: #050510; display: block; }
+
+  /* Ajustes de la foto panorámica en celulares (van después de las reglas base) */
+  @media (max-width: 600px) {
+    #pano-card, #pano-card-1vs1 { max-width: 100%; padding: 6px; }
+    #pano-img, #pano-img-1vs1 { max-height: 30vh; }
+  }
+  @media (max-width: 400px) {
+    #pano-img, #pano-img-1vs1 { max-height: 26vh; }
+  }
 
   .panel { padding: 20px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #050510; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; width: 100%; }
@@ -374,8 +462,6 @@
   </header>
 
   <section id="panorama-section">
-    <h2 id="pano-title">Cargando ubicación...</h2>
-    <p id="pano-desc"></p>
     <div id="pano-card">
       <img id="pano-img" src="" alt="Vista de la ubicación">
     </div>
@@ -417,9 +503,7 @@
   </header>
 
   <section id="panorama-section-1vs1">
-    <h2 id="pano-title-1vs1">Cargando ubicación...</h2>
-    <p id="pano-desc-1vs1"></p>
-    <div id="pano-card-1vs1"><img id="pano-img-1vs1" src="" alt="Vista"></div>
+    <div id="pano-card-1vs1"><img id="pano-img-1vs1" src="" alt="Vista de la ubicación"></div>
   </section>
 
   <div id="map-wrap-1vs1"><div id="map-1vs1"></div></div>
@@ -497,7 +581,8 @@
   let realMarker = null;
   let distanceLine = null;
   let timerIntervalSolo = null;
-  let timeLeft = TIMER_SOLO;
+  let timeLeft = 60;
+  const ubicacionesUsadasSolo = new Set();
 
   // ==================== ESTADO 1VS1 (API-backed) ====================
   let p1Name = 'Jugador 1';
@@ -511,7 +596,14 @@
   let realMarker1vs1 = null;
   let distanceLine1vs1 = null;
   let timerInterval1vs1 = null;
-  let timeLeft1vs1 = TIMER_1VS1;
+  let timeLeft1vs1 = 60;
+  const ubicacionesUsadas1vs1 = new Set();
+
+  // Pide una ubicación evitando las que ya salieron en la partida
+  function urlUbicacion(usadas) {
+    const ids = Array.from(usadas);
+    return '/api/location' + (ids.length ? '?exclude=' + encodeURIComponent(ids.join(',')) : '');
+  }
 
   // ==================== MAPAS ====================
   const map = L.map('map', {
@@ -672,14 +764,16 @@
   // ==================== LOGICA SOLO ====================
   async function loadLocation() {
     try {
-      const res = await fetch('/api/location');
+      const res = await fetch(urlUbicacion(ubicacionesUsadasSolo));
       currentLocation = await res.json();
+      if (!res.ok || currentLocation.error) {
+        throw new Error(currentLocation.error || 'No se pudo cargar la ubicación (HTTP ' + res.status + ')');
+      }
+      ubicacionesUsadasSolo.add(currentLocation.id);
     } catch (err) {
       alert('Error cargando la ubicación: ' + err.message);
       return;
     }
-    const pTitle = document.getElementById('pano-title');
-    const pDesc = document.getElementById('pano-desc');
     const pImg = document.getElementById('pano-img');
     if(pTitle) pTitle.textContent = currentLocation.name;
     if(pDesc) pDesc.textContent = currentLocation.description;
@@ -803,6 +897,7 @@
     if(chip) chip.textContent = playerAvatar;
     currentRound = 0;
     totalScore = 0;
+    ubicacionesUsadasSolo.clear();
     const ts = document.getElementById('total-score');
     if(ts) ts.textContent = '0';
     showScreen('game');
@@ -887,6 +982,7 @@
     } catch (err) {
       alert('Error cargando estado: ' + err.message);
     }
+
   }
 
   async function nextTurn1vs1() {
@@ -994,6 +1090,27 @@
     p1Avatar = AVATARS[selectedP1Avatar].emoji;
     p2Avatar = AVATARS[selectedP2Avatar].emoji;
 
+    // Inicializar estado local de la partida
+    const p1sl = document.getElementById('p1-score-label');
+    if(p1sl) p1sl.textContent = p1Name;
+    const p2sl = document.getElementById('p2-score-label');
+    if(p2sl) p2sl.textContent = p2Name;
+    const tn = document.getElementById('turn-name');
+    if(tn) tn.textContent = p1Name;
+    const chip = document.getElementById('p1-avatar-chip');
+    if(chip) chip.textContent = p1Avatar;
+
+    p1Score = 0;
+    p2Score = 0;
+    const ps1 = document.getElementById('p1-score');
+    if(ps1) ps1.textContent = '0';
+    const ps2 = document.getElementById('p2-score');
+    if(ps2) ps2.textContent = '0';
+
+    round1vs1 = 0;
+    currentTurn = 1;
+    ubicacionesUsadas1vs1.clear();
+
     // Crear partida en Supabase
     fetch('/api/game/1vs1/create', {
       method: 'POST',
@@ -1004,10 +1121,6 @@
     .then(data => {
       if (data.game_id) {
         game1vs1Id = data.game_id;
-        const tn = document.getElementById('turn-name');
-        if(tn) tn.textContent = p1Name;
-        const chip = document.getElementById('p1-avatar-chip');
-        if(chip) chip.textContent = p1Avatar;
         showScreen('game1vs1');
         setTimeout(() => { map1vs1.invalidateSize(); }, 100);
         loadLocation1vs1();
