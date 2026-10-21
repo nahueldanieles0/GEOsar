@@ -360,6 +360,237 @@ INDEX_HTML = """<!doctype html>
   header { background: #0b3d62; color: #fff; padding: 12px 16px; text-align: center; }
   header h1 { margin: 0; font-size: 1.1rem; }
   header p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.9; }
+  #map { height: 70vh; width: 100%; background: #cfe0ee; display: none; }
+  .panel { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
+  .row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+  .meta { flex: 1; min-width: 220px; }
+  .meta h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .meta p { margin: 0; font-size: 0.9rem; color: #444; }
+  .pano-card { border: 2px solid #0b3d62; border-radius: 8px; background: #ddd; width: 260px; height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.8rem; color: #0b3d62; text-align: center; padding: 6px; }
+  button { background: #0b3d62; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-size: 0.95rem; cursor: pointer; }
+  button:hover { background: #093452; }
+  button.secondary { background: #8a9aa8; }
+  button.secondary:hover { background: #7a8a98; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .result { margin-top: 14px; padding: 12px; border-radius: 8px; display: none; background: #fff; border: 1px solid #d8e2ea; }
+  .result.show { display: block; }
+  .distance, .score { font-size: 1.25rem; font-weight: 700; }
+  .distance { color: #0b3d62; }
+  .score { color: #166534; }
+  .reveal { margin-top: 10px; font-size: 0.9rem; color: #444; }
+  .reveal b { color: #0b3d62; }
+  .hint { font-size: 0.85rem; color: #666; margin-top: 6px; }
+
+  /* Login & Leaderboard Styles */
+  #auth-screen, #leaderboard-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #f4f6f8; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 1000;
+  }
+  .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 90%; }
+  input { padding: 10px; width: 80%; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+  th { color: #0b3d62; }
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="card">
+    <h2>Bienvenido a GEOsar</h2>
+    <p>Ingresá tu nombre para empezar a jugar y entrar en el ranking</p>
+    <input type="text" id="username-input" placeholder="Tu nombre o apodo...">
+    <br>
+    <button id="btn-start">¡Empezar a Jugar!</button>
+  </div>
+</div>
+
+<div id="leaderboard-screen" style="display:none">
+  <div class="card" style="max-width: 600px">
+    <h2>🏆 Ranking Global</h2>
+    <table id="leaderboard-table">
+      <thead><tr><th>Pos</th><th>Jugador</th><th>Puntos</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <br>
+    <button id="btn-close-ranking">Cerrar</button>
+  </div>
+</div>
+
+<header>
+  <h1>GeoGuessr Ligero · Capitán Sarmiento</h1>
+  <p>Provincia de Buenos Aires, Argentina · Cuna de la Bandera Bonaerense · 145 km de Buenos Aires por la RN 8</p>
+</header>
+
+<div id="map"></div>
+
+<div class="panel">
+  <div class="row">
+    <div class="meta">
+      <h2 id="loc-name">Cargando ubicación...</h2>
+      <p id="loc-desc"></p>
+    </div>
+    <div class="pano-card" id="pano-card">
+      <div>Vista panorámica pública</div>
+      <a id="pano-link" href="#" target="_blank" rel="noopener">Abrir en Street View / Google Maps</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="btn-guess">Hacer mi apuesta</button>
+    <button class="secondary" id="btn-next">Siguiente ronda</button>
+    <button class="secondary" id="btn-ranking">Ver Ranking</button>
+  </div>
+
+  <div id="result" class="result">
+    <div><span class="distance" id="dist-text">0 km</span> de distancia</div>
+    <div><span class="score" id="score-text">0</span> / 5000 puntos</div>
+    <div class="reveal" id="reveal"></div>
+  </div>
+
+  <p class="hint">Hacé clic en el mapa para marcar dónde creés que está la imagen. Luego presioná "Hacer mi apuesta".</p>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([-34.4478, -59.3005], 14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+let marker = null;
+let currentLocation = null;
+let currentUser = null;
+
+async function initUser() {
+  const storedUser = localStorage.getItem('geosar_user');
+  if (storedUser) {
+    currentUser = JSON.parse(storedUser);
+    startGame();
+  }
+}
+
+async function handleLogin() {
+  const username = document.getElementById('username-input').value.trim();
+  if (!username) return alert('Por favor ingresá tu nombre');
+
+  try {
+    const res = await fetch('/api/user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username })
+    });
+    const data = await res.json();
+    if (data.user) {
+      currentUser = data.user;
+      localStorage.setItem('geosar_user', JSON.stringify(currentUser));
+      startGame();
+    }
+  } catch (e) {
+    alert('Error al conectar con el servidor');
+  }
+}
+
+function startGame() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('map').style.display = 'block';
+  loadLocation();
+}
+
+async function loadLocation() {
+  const res = await fetch('/api/location');
+  currentLocation = await res.json();
+
+  document.getElementById('loc-name').textContent = currentLocation.name;
+  document.getElementById('loc-desc').textContent = currentLocation.description;
+
+  const panoLink = document.getElementById('pano-link');
+  panoLink.href = currentLocation.image_url;
+
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('btn-guess').disabled = false;
+
+  if (marker) {
+    map.removeLayer(marker);
+    marker = null;
+  }
+}
+
+document.getElementById('btn-guess').addEventListener('click', async () => {
+  if (!marker) {
+    alert('Hacé clic en el mapa para marcar tu apuesta.');
+    return;
+  }
+  document.getElementById('btn-guess').disabled = true;
+
+  const res = await fetch('/api/guess', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      location_id: currentLocation.id,
+      user_id: currentUser.id,
+      lat: marker.getLatLng().lat,
+      lng: marker.getLatLng().lng,
+    }),
+  });
+  const data = await res.json();
+
+  document.getElementById('dist-text').textContent = data.distance_km.toFixed(2) + ' km';
+  document.getElementById('score-text').textContent = data.score;
+
+  const reveal = document.getElementById('reveal');
+  reveal.innerHTML = '<b>Ubicación real:</b> ' + data.location.name + '<br>' +
+    '<b>Coordenadas:</b> ' + data.location.lat.toFixed(4) + ', ' + data.location.lng.toFixed(4) +
+    '<br><b>Descripción:</b> ' + data.location.description;
+
+  const realMarker = L.marker([data.location.lat, data.location.lng]).addTo(map);
+  realMarker.bindPopup('Ubicación real: ' + data.location.name).openPopup();
+
+  map.fitBounds([marker.getLatLng(), [data.location.lat, data.location.lng]], { padding: [40, 40] });
+
+  document.getElementById('result').classList.add('show');
+});
+
+document.getElementById('btn-next').addEventListener('click', loadLocation);
+
+document.getElementById('btn-ranking').addEventListener('click', async () => {
+  const res = await fetch('/api/leaderboard');
+  const data = await res.json();
+
+  const tbody = document.querySelector('#leaderboard-table tbody');
+  tbody.innerHTML = '';
+  data.forEach((row, index) => {
+    tbody.innerHTML += `<tr><td>${index+1}</td><td>${row.username}</td><td>${row.score}</td></tr>`;
+  });
+
+  document.getElementById('leaderboard-screen').style.display = 'flex';
+});
+
+document.getElementById('btn-close-ranking').addEventListener('click', () => {
+  document.getElementById('leaderboard-screen').style.display = 'none';
+});
+
+map.on('click', (e) => {
+  const latlng = e.latlng;
+  if (marker) {
+    marker.setLatLng(latlng);
+  } else {
+    marker = L.marker(latlng).addTo(map).bindPopup('Tu apuesta').openPopup();
+  }
+});
+
+document.getElementById('btn-start').addEventListener('click', handleLogin);
+
+initUser();
+</script>
+</body>
+</html>"""
+ UI, Roboto, sans-serif; background: #f4f6f8; color: #111; }
+  header { background: #0b3d62; color: #fff; padding: 12px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 1.1rem; }
+  header p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.9; }
   #map { height: 70vh; width: 100%; background: #cfe0ee; }
   .panel { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
   .row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
