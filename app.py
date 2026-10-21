@@ -463,11 +463,17 @@ INDEX_HTML = """<!doctype html>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const map = L.map('map').setView([-34.4478, -59.3005], 14);
+const map = L.map('map', {
+  zoomControl: false // Quitamos el zoom para que no moleste en el celu
+}).setView([-34.4478, -59.3005], 14);
+
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '© OpenStreetMap contributors'
 }).addTo(map);
+
+// Añadimos el zoom en una posición más cómoda para móviles
+L.control.zoom({ position: 'topright' }).addTo(map);
 
 let marker = null;
 let currentLocation = null;
@@ -478,6 +484,10 @@ async function initUser() {
   if (storedUser) {
     currentUser = JSON.parse(storedUser);
     startGame();
+  } else {
+    // Si no hay usuario, forzamos la vista de login
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('map').style.display = 'none';
   }
 }
 
@@ -503,8 +513,16 @@ async function handleLogin() {
 }
 
 function startGame() {
+  console.log("Iniciando juego...");
   document.getElementById('auth-screen').style.display = 'none';
-  document.getElementById('map').style.display = 'block';
+  const mapDiv = document.getElementById('map');
+  mapDiv.style.setProperty('display', 'block', 'important');
+
+  // Forzamos a Leaflet a recalcular el tamaño del mapa para evitar que se vea gris o vacío
+  setTimeout(() => {
+    map.invalidateSize();
+  }, 200);
+
   loadLocation();
 }
 
