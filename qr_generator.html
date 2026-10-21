@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEOSARMIENTO - Código QR</title>
+<link rel="icon" href="logo.png" type="image/png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: #050510; color: #e8eef6; }
+
+  .container { max-width: 600px; margin: 40px auto; padding: 20px; }
+
+  header { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 24px; margin-bottom: 24px; text-align: center; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 900; margin: 0 0 8px; color: #38bdf8; letter-spacing: 2px; text-transform: uppercase; }
+  header p { font-size: 1.1rem; color: #94a3b8; margin: 0; }
+
+  .qr-section { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 24px; margin-bottom: 24px; text-align: center; }
+
+  .qr-section h2 { color: #38bdf8; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; margin: 0 0 16px; }
+
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; margin-bottom: 8px; color: #94a3b8; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .input-group input { width: 100%; padding: 12px 16px; border: 1px solid #475569; border-radius: 8px; background: #020617; color: #e8eef6; font-size: 1rem; box-sizing: border-box; }
+  .input-group input:focus { outline: none; border-color: #38bdf8; }
+
+  .qr-container { background: #ffffff; padding: 20px; border-radius: 12px; display: inline-block; min-height: 320px; }
+
+  .instructions { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 20px; }
+  .instructions h3 { color: #38bdf8; font-family: 'Playfair Display', serif; font-size: 1.25rem; margin: 0 0 16px; }
+  .instructions ol { margin: 0; padding-left: 20px; color: #94a3b8; line-height: 1.8; }
+  .instructions ol li { margin-bottom: 8px; }
+  .instructions ol li code { background: #020617; color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+
+  .btn-back { display: inline-block; margin-top: 20px; background: #38bdf8; color: #0b1120; border: none; padding: 12px 28px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .btn-back:hover { background: #7dd3fc; }
+
+  .qr-error { color: #f87171; margin-top: 10px; font-size: 0.9rem; display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>GEOSARMIENTO</h1>
+<p>Código QR para compartir el juego</p>
+</header>
+
+<div class="qr-section">
+<h2>Código QR para jugar</h2>
+
+<div class="input-group">
+<label for="qrUrl">URL del servidor:</label>
+<input type="text" id="qrUrl" value="http://192.168.1.50:5000" placeholder="http://192.168.1.X:5000">
+</div>
+
+<div class="qr-container" id="qrCode">
+  <div id="qrLoading" style="text-align: center; padding: 40px; color: #94a3b8;">
+    <div style="font-size: 48px; margin-bottom: 10px;">⏳</div>
+    <div>Generando código QR...</div>
+  </div>
+</div>
+<div id="qrError" class="qr-error"></div>
+</div>
+
+<div class="instructions">
+<h3>📋 Instrucciones</h3>
+<ol>
+<li>Asegurate de que la PC y el celular estén en la misma red WiFi</li>
+<li>Reemplaza <code>TU-IP</code> por la dirección IP de tu computadora</li>
+<li>Generá el código QR y escanéalo con tu celular</li>
+<li>¡Jugá desde el celular!</li>
+</ol>
+<p style="margin-top: 12px;"><small>Para obtener tu IP en Windows: Abre la consola (PowerShell o CMD) y escribí: <code>ipconfig</code><br>Busca la dirección IPv4 (ej: 192.168.1.50)</small></p>
+</div>
+
+<a href="index.html" class="btn-back">← Volver al juego</a>
+</div>
+
+<script>
+// Generar QR usando la API de qrserver.com (más confiable que librerías JS)
+function generateQR() {
+  const url = document.getElementById('qrUrl').value.trim();
+  const qrContainer = document.getElementById('qrCode');
+  const qrError = document.getElementById('qrError');
+  
+  qrContainer.innerHTML = '';
+  qrError.style.display = 'none';
+  qrError.textContent = '';
+  
+  if (!url) {
+    qrError.textContent = 'Por favor ingresa una URL válida';
+    qrError.style.display = 'block';
+    return;
+  }
+  
+  // Mostrar indicador de carga
+  qrContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #94a3b8;"><div style="font-size: 48px; margin-bottom: 10px;">⏳</div><div>Generando código QR...</div></div>';
+  
+  // Usar la API de qrserver.com para generar el QR como imagen
+  const qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=' + encodeURIComponent(url) + '&margin=0&ecc=H';
+  
+  const img = document.createElement('img');
+  img.src = qrApiUrl;
+  img.style.width = '300px';
+  img.style.height = '300px';
+  img.style.borderRadius = '12px';
+  img.style.boxShadow = '0 4px 6px rgba(0,0,0,0.3)';
+  img.alt = 'Código QR';
+  img.onload = function() {
+    // Imagen cargada correctamente
+  };
+  img.onerror = function() {
+    qrContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #f87171;"><div style="font-size: 48px; margin-bottom: 10px;">❌</div><div>Error generando QR</div><div style="font-size: 0.9rem; margin-top: 10px;">No se pudo conectar al servidor QR. Verificá tu conexión a Internet.</div></div>';
+  };
+  
+  qrContainer.appendChild(img);
+}
+
+window.onload = generateQR;
+document.getElementById('qrUrl').addEventListener('input', generateQR);
+</script>
+</body>
+</html>

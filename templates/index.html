@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEOSARMIENTO</title>
+<link rel="icon" href="/logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: #050510; color: #e8eef6; }
+
+  .star-bg {
+    background-image: 
+      radial-gradient(1px 1px at 20px 30px, #eee, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 50px 120px, #ddd, rgba(0,0,0,0)),
+      radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+      radial-gradient(2px 2px at 110px 80px, #fff, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 130px 10px, #fff, rgba(0,0,0,0)),
+      radial-gradient(2px 2px at 160px 120px, #ddd, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 180px 60px, #eee, rgba(0,0,0,0)),
+      radial-gradient(2px 2px at 200px 160px, #fff, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 220px 90px, #ddd, rgba(0,0,0,0));
+    background-repeat: repeat;
+    background-size: 300px 300px;
+  }
+
+  .screen { display: none; min-height: 100vh; padding: 20px; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  #screen-login { align-items: center; justify-content: center; text-align: center; }
+  #screen-login h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 900; margin: 0 0 8px; color: #38bdf8; letter-spacing: 2px; text-transform: uppercase; }
+  #screen-login p { font-size: 1.1rem; margin-bottom: 24px; color: #94a3b8; }
+
+  .login-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 24px; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+  .input-name-group { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; }
+  .input-name-group label { color: #94a3b8; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  #input-name { width: 100%; padding: 12px 16px; border: 1px solid #475569; border-radius: 8px; background: #020617; color: #e8eef6; font-size: 1rem; box-sizing: border-box; }
+  #input-name:focus { outline: none; border-color: #38bdf8; }
+
+  .avatar-title { color: #94a3b8; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+
+  .avatar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; max-width: 500px; margin: 0 auto; }
+  .avatar-card { background: #1e293b; border: 2px solid transparent; border-radius: 12px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: all 0.2s; aspect-ratio: 1; }
+  .avatar-card:hover { border-color: #38bdf8; background: #334155; }
+  .avatar-card.selected { border-color: #38bdf8; background: #334155; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2); }
+  .avatar-emoji { font-size: 48px; line-height: 1; }
+
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 600px; margin: 20px auto 0; }
+  .mode-card { background: #1e293b; border: 2px solid #334155; border-radius: 12px; padding: 24px; cursor: pointer; text-align: center; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .mode-card:hover { border-color: #38bdf8; background: #334155; }
+  .mode-card h3 { margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #38bdf8; font-size: 1.5rem; }
+  .mode-card p { margin: 0; font-size: 0.9rem; color: #94a3b8; }
+
+  #screen-1vs1-setup { align-items: center; justify-content: center; text-align: center; min-height: 100vh; }
+  #screen-1vs1-setup h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3rem); font-weight: 900; margin: 0 0 24px; color: #38bdf8; letter-spacing: 4px; text-transform: uppercase; }
+  .players-card { background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 32px; max-width: 900px; margin: 0 auto; }
+  .player-setup { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+  .player-column { display: flex; flex-direction: column; gap: 16px; }
+  .player-header { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; }
+  .player-header h4 { margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #38bdf8; font-size: 1.5rem; }
+  .input-name-group-1vs1 { display: flex; flex-direction: column; gap: 8px; }
+  .input-name-group-1vs1 label { color: #94a3b8; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .input-name-group-1vs1 input { width: 100%; padding: 10px 14px; border: 1px solid #475569; border-radius: 8px; background: #020617; color: #e8eef6; font-size: 1rem; box-sizing: border-box; }
+  .avatar-title-1vs1 { color: #94a3b8; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+  .avatar-grid-1vs1 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; overflow: hidden; margin: 0 auto; }
+  .avatar-card-1vs1 { background: #1e293b; border: 2px solid transparent; border-radius: 10px; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; aspect-ratio: 1; }
+  .avatar-card-1vs1.selected { border-color: #38bdf8; background: #334155; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+  .avatar-emoji-1vs1 { font-size: 24px; line-height: 1; }
+  .btn-start-1vs1 { background: #38bdf8; color: #0b1120; border: none; padding: 14px 32px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; max-width: 300px; margin: 8px auto 0; display: block; }
+  .btn-start-1vs1:hover { background: #7dd3fc; }
+
+  /* ===== MOBILE OPTIMIZATION ===== */
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    .screen { padding: 10px; }
+    
+    /* Login screen */
+    .login-card { padding: 16px; border-radius: 12px; }
+    .login-card input { padding: 12px; font-size: 1rem; }
+    .avatar-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .avatar-emoji { font-size: 40px; }
+    .avatar-card { padding: 10px; }
+    
+    /* Mode selection */
+    .mode-grid { grid-template-columns: 1fr; gap: 12px; max-width: 100%; }
+    .mode-card { padding: 20px; }
+    .mode-card h3 { font-size: 1.3rem; }
+    
+    /* 1vs1 setup */
+    #screen-1vs1-setup h1 { font-size: 2rem; }
+    .players-card { padding: 16px; border-radius: 12px; }
+    .player-setup { grid-template-columns: 1fr; gap: 20px; }
+    .avatar-grid-1vs1 { grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 100%; }
+    .avatar-card-1vs1 { padding: 6px; }
+    .avatar-emoji-1vs1 { font-size: 26px; }
+    
+    /* Game header */
+    header { padding: 8px 12px; }
+    .game-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .game-header h1 { font-size: 1.2rem; }
+    .hud { font-size: 0.85rem; gap: 12px; }
+    .hud div { font-size: 0.85rem; }
+    .player-avatar-chip { width: 30px; height: 30px; font-size: 16px; }
+    
+    /* Map */
+    #map-wrap { height: 25vh; }
+    #map { height: 100%; width: 100%; }
+    
+    /* Panorama image */
+    #pano-card { height: 200px; max-width: 100%; padding: 10px; }
+    #pano-img { max-height: 200px; }
+    
+    /* Controls panel */
+    .panel { padding: 12px; gap: 12px; }
+    .row { gap: 8px; flex-direction: column; align-items: stretch; }
+    button { padding: 12px 24px; font-size: 1rem; width: 100%; max-width: 100%; }
+    
+    /* Result panel */
+    .result { padding: 12px; border-radius: 10px; }
+    .result h3 { font-size: 0.95rem; margin-bottom: 8px; }
+    .stat { font-size: 1.2rem; }
+    .reveal { font-size: 0.85rem; }
+    
+    /* Hint */
+    .hint { font-size: 0.8rem; }
+    
+    /* End screens */
+    #screen-end h1, #screen-end-1vs1 h1 { font-size: 2rem; }
+    .final-score { font-size: 3rem; margin: 12px 0; }
+    .final-score .label { font-size: 1rem; }
+    
+    /* Header in game */
+    .player-info { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .player-info h1 { font-size: 1.2rem; margin: 0; }
+    .player-name { font-size: 0.85rem; }
+    .player-avatar-chip { width: 30px; height: 30px; font-size: 16px; }
+    
+    /* HUD */
+    .hud { flex-wrap: wrap; }
+    .hud div { margin-bottom: 4px; }
+    
+    /* Map container */
+    #map-wrap { width: 100%; }
+    
+    /* Ensure text is readable */
+    h1, h2, h3, h4 { word-wrap: break-word; }
+    p { word-wrap: break-word; }
+  }
+  
+  /* Extra small phones */
+  @media (max-width: 400px) {
+    .avatar-grid-1vs1 { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .avatar-emoji-1vs1 { font-size: 22px; }
+    .avatar-card-1vs1 { padding: 4px; }
+    #pano-card { height: 180px; }
+    #pano-img { max-height: 180px; }
+    #map-wrap { height: 22vh; }
+    .final-score { font-size: 2.5rem; }
+    .mode-grid { gap: 10px; }
+    .login-card { padding: 12px; }
+  }
+
+  #screen-game, #screen-game-1vs1 { padding: 0; }
+  header { background: #050510; border-bottom: 1px solid #334155; padding: 10px 20px; position: sticky; top: 0; z-index: 10; }
+  .game-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .game-header h1 { margin: 0; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: #38bdf8; }
+  .player-info { display: flex; align-items: center; gap: 10px; }
+  .player-avatar-chip { width: 32px; height: 32px; border-radius: 50%; background: #334155; border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; }
+  .player-name { color: #94a3b8; font-size: 0.9rem; }
+  .hud { display: flex; gap: 16px; font-size: 0.95rem; }
+  .hud b { color: #94a3b8; }
+
+  #map-wrap { height: 40vh; width: 100%; background: #cfe0ee; }
+  #map { height: 100%; width: 100%; }
+
+  #panorama-section { padding: 16px; background: #050510; border-bottom: 1px solid #334155; color: #e8eef6; }
+  #pano-card { border: 2px solid #38bdf8; border-radius: 12px; background: #050510; width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; display: flex; align-items: center; justify-content: center; overflow: visible; }
+  #pano-img { width: 100%; height: auto; object-fit: contain; border-radius: 8px; background: #050510; display: block; }
+
+  .panel { padding: 20px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #050510; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; width: 100%; }
+
+  button { background: #38bdf8; color: #0b1120; border: none; padding: 10px 20px; border-radius: 6px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+  button:hover { background: #7dd3fc; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .result { margin-top: 12px; padding: 16px; border-radius: 10px; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; display: none; text-align: center; }
+  .result.show { display: block; }
+  .stat { font-size: 1.5rem; font-weight: 800; }
+  .stat.distance { color: #0ea5e9; }
+  .stat.score { color: #16a34a; }
+  .hint { font-size: 0.85rem; color: #94a3b8; margin-top: 8px; text-align: center; }
+
+  #timer { font-weight: 800; color: #f87171; }
+
+  #screen-end, #screen-end-1vs1 { align-items: center; justify-content: center; text-align: center; }
+  #screen-end h1, #screen-end-1vs1 h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3rem); font-weight: 900; margin: 0 0 12px; color: #38bdf8; }
+  .final-score { font-size: 4rem; font-weight: 900; color: #e8eef6; margin: 16px 0; }
+  .final-score .label { font-size: 1rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<!-- Pantalla de inicio -->
+<div id="screen-login" class="screen star-bg active">
+  <h1>GEOSARMIENTO</h1>
+  <p>Adiviná dónde están estas ubicaciones de Capitán Sarmiento, Provincia de Buenos Aires.</p>
+  <div class="login-card">
+    <div class="input-name-group">
+      <label for="input-name">Tu nombre de usuario</label>
+      <input type="text" id="input-name" placeholder="Ej: NAHUEL" maxlength="12" value="NAHUEL">
+    </div>
+    <h3 class="avatar-title">Elegí un avatar</h3>
+    <div class="avatar-grid" id="avatar-grid"></div>
+    <div class="mode-grid">
+      <div class="mode-card" id="btn-solo">
+        <h3>JUGAR SOLO</h3>
+        <p>5 rondas · Puntaje individual</p>
+      </div>
+      <div class="mode-card" id="btn-1vs1">
+        <h3>1 VS 1</h3>
+        <p>3 rondas · Dos jugadores</p>
+      </div>
+      <div class="mode-card" id="btn-qr">
+        <h3>JUGAR DESDE CELULAR</h3>
+        <p>Genera QR · Comparte con amigos</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pantalla setup 1vs1 -->
+<div id="screen-1vs1-setup" class="screen star-bg">
+  <h1>1 VS 1</h1>
+  <div class="players-card">
+    <div class="player-setup">
+      <div class="player-column">
+        <div class="player-header"><h4>Jugador 1</h4></div>
+        <div class="input-name-group-1vs1">
+          <label for="p1-name">Nombre</label>
+          <input type="text" id="p1-name" placeholder="Jugador 1" maxlength="12" value="Jugador 1">
+        </div>
+        <h3 class="avatar-title-1vs1">Elegí tu avatar</h3>
+        <div class="avatar-grid-1vs1" id="p1-avatar-grid"></div>
+      </div>
+      <div class="player-column">
+        <div class="player-header"><h4>Jugador 2</h4></div>
+        <div class="input-name-group-1vs1">
+          <label for="p2-name">Nombre</label>
+          <input type="text" id="p2-name" placeholder="Jugador 2" maxlength="12" value="Jugador 2">
+        </div>
+        <h3 class="avatar-title-1vs1">Elegí tu avatar</h3>
+        <div class="avatar-grid-1vs1" id="p2-avatar-grid"></div>
+      </div>
+    </div>
+    <button class="btn-start-1vs1" id="btn-start-1vs1">Iniciar partida 1vs1</button>
+  </div>
+</div>
+
+<!-- Pantalla de juego SOLO -->
+<div id="screen-game" class="screen star-bg">
+  <header>
+    <div class="game-header">
+      <div class="player-info">
+        <div class="player-avatar-chip" id="player-avatar-chip">👤</div>
+        <div>
+          <h1 id="round-label">Ronda <span id="round-num">1</span> / 5</h1>
+          <div class="player-name" id="player-display">Jugador: <span id="player-name"></span></div>
+        </div>
+      </div>
+      <div class="hud">
+        <div>Puntuación: <b id="total-score">0</b></div>
+        <div>Tiempo: <span id="timer">60s</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="panorama-section">
+    <h2 id="pano-title">Cargando ubicación...</h2>
+    <p id="pano-desc"></p>
+    <div id="pano-card">
+      <img id="pano-img" src="" alt="Vista de la ubicación">
+    </div>
+  </section>
+
+  <div id="map-wrap"><div id="map"></div></div>
+
+  <div class="panel">
+    <div class="row">
+      <button id="btn-guess">Adivinar</button>
+      <button class="secondary" id="btn-next" disabled>Siguiente ronda</button>
+    </div>
+    <div id="result" class="result">
+      <h3>Resultado de la ronda</h3>
+      <div><span class="stat distance" id="dist-text">0 km</span> de distancia</div>
+      <div><span class="stat score" id="round-score">0</span> puntos</div>
+      <div class="reveal" id="reveal"></div>
+    </div>
+    <p class="hint" id="hint">Hacé clic en el mapa para marcar dónde creés que está la imagen.</p>
+  </div>
+</div>
+
+<!-- Pantalla de juego 1VS1 -->
+<div id="screen-game-1vs1" class="screen star-bg">
+  <header>
+    <div class="game-header">
+      <div class="player-info">
+        <div class="player-avatar-chip" id="p1-avatar-chip">👤</div>
+        <div>
+          <h1 id="round-label-1vs1">Ronda <span id="round-num-1vs1">1</span> / 3</h1>
+          <div class="player-name" id="player-display-1vs1">Turno: <span id="turn-name"></span></div>
+        </div>
+      </div>
+      <div class="hud">
+        <div><b id="p1-score">0</b> / <b id="p2-score">0</b> puntos</div>
+        <div>Tiempo: <span id="timer-1vs1" class="hud">60s</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="panorama-section-1vs1">
+    <h2 id="pano-title-1vs1">Cargando ubicación...</h2>
+    <p id="pano-desc-1vs1"></p>
+    <div id="pano-card-1vs1"><img id="pano-img-1vs1" src="" alt="Vista"></div>
+  </section>
+
+  <div id="map-wrap-1vs1"><div id="map-1vs1"></div></div>
+
+  <div class="panel">
+    <div class="row">
+      <button id="btn-guess-1vs1">Adivinar</button>
+      <button class="secondary" id="btn-next-1vs1" disabled>Siguiente turno</button>
+    </div>
+    <div id="result-1vs1" class="result">
+      <h3>Resultado del turno</h3>
+      <div><span class="stat distance" id="dist-text-1vs1">0 km</span> de distancia</div>
+      <div><span class="stat score" id="round-score-1vs1">0</span> puntos</div>
+      <div class="reveal" id="reveal-1vs1"></div>
+    </div>
+    <p class="hint" id="hint-1vs1">Hacé clic en el mapa para marcar dónde creés que está la imagen.</p>
+  </div>
+</div>
+
+<!-- Pantalla final SOLO -->
+<div id="screen-end" class="screen star-bg">
+  <h1>Partida terminada</h1>
+  <div class="final-score">
+    <span id="final-total">0</span><div class="label">puntos totales</div>
+  </div>
+  <button class="btn" onclick="location.reload()">Jugar de nuevo</button>
+</div>
+
+<!-- Pantalla final 1VS1 -->
+<div id="screen-end-1vs1" class="screen star-bg">
+  <h1>¡Partida 1vs1 terminada!</h1>
+  <div class="final-score">
+    <span id="winner-name"></span><div class="label">GANADOR</div>
+  </div>
+  <div style="margin: 20px 0; font-size: 1.1rem; color: #94a3b8;">
+    <div id="final-p1">Jugador 1: <b id="final-p1-score">0</b> puntos</div>
+    <div id="final-p2">Jugador 2: <b id="final-p2-score">0</b> puntos</div>
+  </div>
+  <button class="btn" onclick="location.reload()">Jugar de nuevo</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function() {
+  // ==================== CONFIG ====================
+  const SARMIENTO_CENTER = [-34.1740, -59.7910];
+  const sarmientoBounds = [
+    [-34.1830, -59.8030],
+    [-34.1610, -59.7770]
+  ];
+
+  const AVATARS = [
+    { emoji: '👦', name: 'Chico naranja' },
+    { emoji: '👧', name: 'Chica morada' },
+    { emoji: '👨', name: 'Hombre azul' },
+    { emoji: '👩', name: 'Mujer verde' },
+    { emoji: '🧑‍🦰', name: 'Peluza roja' },
+    { emoji: '🧑‍🦱', name: 'Rizado' },
+    { emoji: '🧑‍🦲', name: 'Calvo' },
+    { emoji: '👨‍🦰', name: 'Barba roja' },
+  ];
+
+  // ==================== ESTADO SOLO ====================
+  let playerName = '';
+  let playerAvatar = AVATARS[0].emoji;
+  let currentRound = 0;
+  const maxRoundsSolo = 5;
+  let totalScore = 0;
+  let currentLocation = null;
+  let marker = null;
+  let realMarker = null;
+  let distanceLine = null;
+  let timerIntervalSolo = null;
+  let timeLeft = 60;
+
+  // ==================== ESTADO 1VS1 ====================
+  let p1Name = 'Jugador 1';
+  let p2Name = 'Jugador 2';
+  let p1Avatar = AVATARS[0].emoji;
+  let p2Avatar = AVATARS[1].emoji;
+  let selectedP1Avatar = 0;
+  let selectedP2Avatar = 1;
+  let p1Score = 0;
+  let p2Score = 0;
+  let round1vs1 = 0;
+  const maxRounds1vs1 = 3;
+  let currentTurn = 1;
+  let game1vs1Location = null;
+  let marker1vs1 = null;
+  let realMarker1vs1 = null;
+  let distanceLine1vs1 = null;
+  let timerInterval1vs1 = null;
+  let timeLeft1vs1 = 60;
+
+  // ==================== MAPAS ====================
+  const map = L.map('map', {
+    zoomControl: true, minZoom: 14, maxZoom: 18,
+    maxBounds: sarmientoBounds, maxBoundsViscosity: 1.0
+  });
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: '© Esri'
+  }).addTo(map);
+  map.setView(SARMIENTO_CENTER, 15);
+  map.invalidateSize();
+  L.circle(SARMIENTO_CENTER, { color: '#38bdf8', fillColor: '#38bdf8', fillOpacity: 0.1, radius: 2000 }).addTo(map);
+
+  const map1vs1 = L.map('map-1vs1', {
+    zoomControl: true, minZoom: 14, maxZoom: 18,
+    maxBounds: sarmientoBounds, maxBoundsViscosity: 1.0
+  });
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: '© Esri'
+  }).addTo(map1vs1);
+  map1vs1.setView(SARMIENTO_CENTER, 15);
+  map1vs1.invalidateSize();
+  L.circle(SARMIENTO_CENTER, { color: '#38bdf8', fillColor: '#38bdf8', fillOpacity: 0.1, radius: 2000 }).addTo(map1vs1);
+
+  // ==================== AVATARS ====================
+  function buildAvatarGrid(containerId, selectedIndex, onSelect) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+    AVATARS.forEach((avatar, index) => {
+      const card = document.createElement('div');
+      card.className = 'avatar-card' + (index === selectedIndex ? ' selected' : '');
+      card.innerHTML = `<div class="avatar-emoji">${avatar.emoji}</div>`;
+      card.title = avatar.name;
+      card.onclick = () => { onSelect(index); buildAvatarGrid(containerId, index, onSelect); };
+      container.appendChild(card);
+    });
+  }
+
+  let selectedSoloAvatar = 0;
+
+  function initAvatars() {
+    buildAvatarGrid('avatar-grid', selectedSoloAvatar, (i) => { selectedSoloAvatar = i; playerAvatar = AVATARS[i].emoji; });
+    buildAvatarGrid('p1-avatar-grid', selectedP1Avatar, (i) => { selectedP1Avatar = i; p1Avatar = AVATARS[i].emoji; });
+    buildAvatarGrid('p2-avatar-grid', selectedP2Avatar, (i) => { selectedP2Avatar = i; p2Avatar = AVATARS[i].emoji; });
+  }
+
+  // ==================== PANTALLAS ====================
+  const screens = {
+    login: document.getElementById('screen-login'),
+    setup1vs1: document.getElementById('screen-1vs1-setup'),
+    game: document.getElementById('screen-game'),
+    game1vs1: document.getElementById('screen-game-1vs1'),
+    end: document.getElementById('screen-end'),
+    end1vs1: document.getElementById('screen-end-1vs1')
+  };
+
+  function showScreen(name) {
+    Object.values(screens).forEach(s => { if(s) s.classList.remove('active'); });
+    if(screens[name]) screens[name].classList.add('active');
+  }
+
+  // ==================== TIMER SOLO ====================
+  function startTimer() {
+    clearInterval(timerIntervalSolo);
+    timeLeft = 60;
+    const el = document.getElementById('timer');
+    if(el) el.textContent = '60s';
+    timerIntervalSolo = setInterval(() => {
+      timeLeft--;
+      const el = document.getElementById('timer');
+      if(el) el.textContent = timeLeft + 's';
+      if (timeLeft <= 0) {
+        clearInterval(timerIntervalSolo);
+        const btn = document.getElementById('btn-guess');
+        if(btn) btn.disabled = true;
+        const hint = document.getElementById('hint');
+        if(hint) { hint.innerHTML = '⏰ Tiempo agotado. Hacé clic en "Siguiente ronda".'; hint.style.color = '#f87171'; }
+        const btnNext = document.getElementById('btn-next');
+        if(btnNext) btnNext.disabled = false;
+      }
+    }, 1000);
+  }
+  function stopTimer() { clearInterval(timerIntervalSolo); }
+
+  // ==================== TIMER 1VS1 ====================
+  function startTimer1vs1() {
+    clearInterval(timerInterval1vs1);
+    timeLeft1vs1 = 60;
+    const el = document.getElementById('timer-1vs1');
+    if(el) el.textContent = '60s';
+    timerInterval1vs1 = setInterval(() => {
+      timeLeft1vs1--;
+      const el = document.getElementById('timer-1vs1');
+      if(el) el.textContent = timeLeft1vs1 + 's';
+      if (timeLeft1vs1 <= 0) {
+        clearInterval(timerInterval1vs1);
+        const btn = document.getElementById('btn-guess-1vs1');
+        if(btn) btn.disabled = true;
+        const hint = document.getElementById('hint-1vs1');
+        if(hint) { hint.innerHTML = '⏰ Tiempo agotado. Hacé clic en "Siguiente turno".'; hint.style.color = '#f87171'; }
+        const btnNext = document.getElementById('btn-next-1vs1');
+        if(btnNext) btnNext.disabled = false;
+      }
+    }, 1000);
+  }
+  function stopTimer1vs1() { clearInterval(timerInterval1vs1); }
+
+  // ==================== LOGICA SOLO ====================
+  async function loadLocation() {
+    try {
+      const res = await fetch('/api/location');
+      currentLocation = await res.json();
+    } catch (err) {
+      alert('Error cargando la ubicación: ' + err.message);
+      return;
+    }
+    const pTitle = document.getElementById('pano-title');
+    const pDesc = document.getElementById('pano-desc');
+    const pImg = document.getElementById('pano-img');
+    if(pTitle) pTitle.textContent = currentLocation.name;
+    if(pDesc) pDesc.textContent = currentLocation.description;
+    if(pImg) { pImg.src = currentLocation.image_url; pImg.alt = 'Vista de ' + currentLocation.name; }
+
+    const result = document.getElementById('result');
+    if(result) result.classList.remove('show');
+    const btnGuess = document.getElementById('btn-guess');
+    if(btnGuess) btnGuess.disabled = false;
+    const btnNext = document.getElementById('btn-next');
+    if(btnNext) btnNext.disabled = true;
+    const hint = document.getElementById('hint');
+    if(hint) { hint.innerHTML = 'Hacé clic en el mapa para marcar dónde creés que está la imagen.'; hint.style.color = '#94a3b8'; }
+
+    if (marker) { map.removeLayer(marker); marker = null; }
+    if (realMarker) { map.removeLayer(realMarker); realMarker = null; }
+    if (distanceLine) { map.removeLayer(distanceLine); distanceLine = null; }
+
+    map.setView(SARMIENTO_CENTER, 15);
+    map.invalidateSize();
+
+    if (document.getElementById('screen-game').classList.contains('active')) startTimer();
+  }
+
+  async function nextRoundSolo() {
+    currentRound++;
+    const rn = document.getElementById('round-num');
+    if(rn) rn.textContent = currentRound;
+    if (currentRound > maxRoundsSolo) { showEndSolo(); return; }
+    await loadLocation();
+  }
+
+  async function submitGuessSolo() {
+    if (!marker) {
+      const hint = document.getElementById('hint');
+      if(hint) { hint.innerHTML = '⚠️ Primero hacé clic en el mapa para marcar tu apuesta.'; hint.style.color = '#f87171'; }
+      return;
+    }
+    stopTimer();
+    const btnGuess = document.getElementById('btn-guess');
+    if(btnGuess) btnGuess.disabled = true;
+
+    const lat = marker.getLatLng().lat;
+    const lng = marker.getLatLng().lng;
+
+    try {
+      const res = await fetch('/api/guess', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ location_id: currentLocation.id, lat: lat, lng: lng })
+      });
+      const data = await res.json();
+
+      const dist = document.getElementById('dist-text');
+      if(dist) dist.textContent = data.distance_km.toFixed(2) + ' km';
+      const score = document.getElementById('round-score');
+      if(score) score.textContent = data.score;
+      totalScore += data.score;
+      const total = document.getElementById('total-score');
+      if(total) total.textContent = totalScore;
+
+      const reveal = document.getElementById('reveal');
+      if(reveal) reveal.innerHTML =
+        '<b>Ubicación real:</b> ' + data.location.name + '<br>' +
+        '<b>Coordenadas:</b> ' + data.location.lat.toFixed(4) + ', ' + data.location.lng.toFixed(4) + '<br>' +
+        '<b>Descripción:</b> ' + data.location.description;
+
+      realMarker = L.marker([data.location.lat, data.location.lng], {
+        icon: L.icon({
+          iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-red.png',
+          iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34],
+          shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png', shadowSize: [41, 41]
+        })
+      }).addTo(map);
+      realMarker.bindPopup('Ubicación real: ' + data.location.name).openPopup();
+
+      distanceLine = L.polyline([marker.getLatLng(), [data.location.lat, data.location.lng]], {
+        color: '#f87171', weight: 3, opacity: 0.8, dashArray: '10, 10'
+      }).addTo(map);
+
+      map.fitBounds([marker.getLatLng(), [data.location.lat, data.location.lng]], { padding: [40, 40] });
+
+      const result = document.getElementById('result');
+      if(result) result.classList.add('show');
+      const btnNext = document.getElementById('btn-next');
+      if(btnNext) btnNext.disabled = false;
+      const hint = document.getElementById('hint');
+      if(hint) { hint.innerHTML = 'Ronda completada. Presioná "Siguiente ronda".'; hint.style.color = '#16a34a'; }
+    } catch (err) {
+      alert('Error: ' + err.message);
+      const btnGuess = document.getElementById('btn-guess');
+      if(btnGuess) btnGuess.disabled = false;
+    }
+  }
+
+  function showEndSolo() {
+    stopTimer();
+    const ft = document.getElementById('final-total');
+    if(ft) ft.textContent = totalScore;
+    showScreen('end');
+  }
+
+  function startSoloGame() {
+    const nameInput = document.getElementById('input-name');
+    const name = nameInput ? nameInput.value.trim() : '';
+    if (!name) { if(nameInput) nameInput.focus(); return; }
+    playerName = name;
+    playerAvatar = AVATARS[selectedSoloAvatar].emoji;
+    const pn = document.getElementById('player-name');
+    if(pn) pn.textContent = playerName;
+    const chip = document.getElementById('player-avatar-chip');
+    if(chip) chip.textContent = playerAvatar;
+    currentRound = 0;
+    totalScore = 0;
+    const ts = document.getElementById('total-score');
+    if(ts) ts.textContent = '0';
+    showScreen('game');
+    nextRoundSolo();
+  }
+
+  map.on('click', (e) => {
+    const latlng = e.latlng;
+    if (marker) { marker.setLatLng(latlng); }
+    else {
+      const avatarIcon = L.divIcon({
+        className: 'custom-avatar-marker',
+        html: `<div style="font-size: 28px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">${playerAvatar}</div>`,
+        iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -16]
+      });
+      marker = L.marker(latlng, { icon: avatarIcon }).addTo(map).bindPopup('Tu apuesta').openPopup();
+    }
+    const hint = document.getElementById('hint');
+    if(hint) { hint.innerHTML = 'Tu apuesta está marcada. Presioná "Adivinar".'; hint.style.color = '#94a3b8'; }
+  });
+
+  document.getElementById('btn-guess').addEventListener('click', submitGuessSolo);
+  document.getElementById('btn-next').addEventListener('click', nextRoundSolo);
+
+  // ==================== LOGICA 1VS1 ====================
+  async function loadLocation1vs1() {
+    try {
+      const res = await fetch('/api/location');
+      game1vs1Location = await res.json();
+    } catch (err) {
+      alert('Error cargando la ubicación: ' + err.message);
+      return;
+    }
+    const pTitle = document.getElementById('pano-title-1vs1');
+    const pDesc = document.getElementById('pano-desc-1vs1');
+    const pImg = document.getElementById('pano-img-1vs1');
+    if(pTitle) pTitle.textContent = game1vs1Location.name;
+    if(pDesc) pDesc.textContent = game1vs1Location.description;
+    if(pImg) { pImg.src = game1vs1Location.image_url; pImg.alt = 'Vista de ' + game1vs1Location.name; }
+
+    const result = document.getElementById('result-1vs1');
+    if(result) result.classList.remove('show');
+    const btnGuess = document.getElementById('btn-guess-1vs1');
+    if(btnGuess) btnGuess.disabled = false;
+    const btnNext = document.getElementById('btn-next-1vs1');
+    if(btnNext) btnNext.disabled = true;
+    const hint = document.getElementById('hint-1vs1');
+    if(hint) { hint.innerHTML = 'Hacé clic en el mapa para marcar dónde creés que está la imagen.'; hint.style.color = '#94a3b8'; }
+
+    if (marker1vs1) { map1vs1.removeLayer(marker1vs1); marker1vs1 = null; }
+    if (realMarker1vs1) { map1vs1.removeLayer(realMarker1vs1); realMarker1vs1 = null; }
+    if (distanceLine1vs1) { map1vs1.removeLayer(distanceLine1vs1); distanceLine1vs1 = null; }
+
+    map1vs1.setView(SARMIENTO_CENTER, 15);
+    map1vs1.invalidateSize();
+
+    if (document.getElementById('screen-game-1vs1').classList.contains('active')) startTimer1vs1();
+  }
+
+  async function nextTurn1vs1() {
+    round1vs1++;
+    const rn = document.getElementById('round-num-1vs1');
+    if(rn) rn.textContent = round1vs1;
+    if (round1vs1 > maxRounds1vs1) { showEnd1vs1(); return; }
+
+    currentTurn = (round1vs1 % 2 === 1) ? 1 : 2;
+    const turnName = currentTurn === 1 ? p1Name : p2Name;
+    const turnAvatar = currentTurn === 1 ? p1Avatar : p2Avatar;
+    const tn = document.getElementById('turn-name');
+    if(tn) tn.textContent = turnName;
+    const chip = document.getElementById('p1-avatar-chip');
+    if(chip) chip.textContent = turnAvatar;
+
+    await loadLocation1vs1();
+  }
+
+  async function submitGuess1vs1() {
+    if (!marker1vs1) {
+      const hint = document.getElementById('hint-1vs1');
+      if(hint) { hint.innerHTML = '⚠️ Primero hacé clic en el mapa para marcar tu apuesta.'; hint.style.color = '#f87171'; }
+      return;
+    }
+    stopTimer1vs1();
+    const btnGuess = document.getElementById('btn-guess-1vs1');
+    if(btnGuess) btnGuess.disabled = true;
+
+    const lat = marker1vs1.getLatLng().lat;
+    const lng = marker1vs1.getLatLng().lng;
+
+    try {
+      const res = await fetch('/api/guess', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ location_id: game1vs1Location.id, lat: lat, lng: lng })
+      });
+      const data = await res.json();
+
+      const points = data.score;
+      if (currentTurn === 1) { p1Score += points; const el = document.getElementById('p1-score'); if(el) el.textContent = p1Score; }
+      else { p2Score += points; const el = document.getElementById('p2-score'); if(el) el.textContent = p2Score; }
+
+      const dist = document.getElementById('dist-text-1vs1');
+      if(dist) dist.textContent = data.distance_km.toFixed(2) + ' km';
+      const score = document.getElementById('round-score-1vs1');
+      if(score) score.textContent = points;
+
+      const reveal = document.getElementById('reveal-1vs1');
+      if(reveal) reveal.innerHTML =
+        '<b>Ubicación real:</b> ' + data.location.name + '<br>' +
+        '<b>Coordenadas:</b> ' + data.location.lat.toFixed(4) + ', ' + data.location.lng.toFixed(4) + '<br>' +
+        '<b>Descripción:</b> ' + data.location.description;
+
+      realMarker1vs1 = L.marker([data.location.lat, data.location.lng], {
+        icon: L.icon({
+          iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-red.png',
+          iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34],
+          shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png', shadowSize: [41, 41]
+        })
+      }).addTo(map1vs1);
+      realMarker1vs1.bindPopup('Ubicación real: ' + data.location.name).openPopup();
+
+      distanceLine1vs1 = L.polyline([marker1vs1.getLatLng(), [data.location.lat, data.location.lng]], {
+        color: '#f87171', weight: 3, opacity: 0.8, dashArray: '10, 10'
+      }).addTo(map1vs1);
+
+      map1vs1.fitBounds([marker1vs1.getLatLng(), [data.location.lat, data.location.lng]], { padding: [40, 40] });
+
+      const result = document.getElementById('result-1vs1');
+      if(result) result.classList.add('show');
+      const btnNext = document.getElementById('btn-next-1vs1');
+      if(btnNext) btnNext.disabled = false;
+      const hint = document.getElementById('hint-1vs1');
+      if(hint) { hint.innerHTML = 'Turno completado. Presioná "Siguiente turno".'; hint.style.color = '#16a34a'; }
+    } catch (err) {
+      alert('Error: ' + err.message);
+      const btnGuess = document.getElementById('btn-guess-1vs1');
+      if(btnGuess) btnGuess.disabled = false;
+    }
+  }
+
+  function showEnd1vs1() {
+    stopTimer1vs1();
+    const winner = p1Score >= p2Score ? p1Name : p2Name;
+    const wn = document.getElementById('winner-name');
+    if(wn) wn.textContent = winner;
+    const p1s = document.getElementById('final-p1-score');
+    if(p1s) p1s.textContent = p1Score;
+    const p2s = document.getElementById('final-p2-score');
+    if(p2s) p2s.textContent = p2Score;
+    showScreen('end1vs1');
+  }
+
+  function start1vs1Game() {
+    const p1In = document.getElementById('p1-name');
+    const p2In = document.getElementById('p2-name');
+    p1Name = p1In ? (p1In.value.trim() || 'Jugador 1') : 'Jugador 1';
+    p2Name = p2In ? (p2In.value.trim() || 'Jugador 2') : 'Jugador 2';
+    p1Avatar = AVATARS[selectedP1Avatar].emoji;
+    p2Avatar = AVATARS[selectedP2Avatar].emoji;
+
+    const p1sl = document.getElementById('p1-score-label');
+    if(p1sl) p1sl.textContent = p1Name;
+    const p2sl = document.getElementById('p2-score-label');
+    if(p2sl) p2sl.textContent = p2Name;
+    const tn = document.getElementById('turn-name');
+    if(tn) tn.textContent = p1Name;
+    const chip = document.getElementById('p1-avatar-chip');
+    if(chip) chip.textContent = p1Avatar;
+
+    p1Score = 0;
+    p2Score = 0;
+    const ps1 = document.getElementById('p1-score');
+    if(ps1) ps1.textContent = '0';
+    const ps2 = document.getElementById('p2-score');
+    if(ps2) ps2.textContent = '0';
+
+    round1vs1 = 0;
+    currentTurn = 1;
+    showScreen('game1vs1');
+    setTimeout(() => { map1vs1.invalidateSize(); }, 100);
+    nextTurn1vs1();
+  }
+
+  map1vs1.on('click', (e) => {
+    const latlng = e.latlng;
+    if (marker1vs1) { marker1vs1.setLatLng(latlng); }
+    else {
+      const avatarIcon = L.divIcon({
+        className: 'custom-avatar-marker',
+        html: `<div style="font-size: 28px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">${currentTurn === 1 ? p1Avatar : p2Avatar}</div>`,
+        iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -16]
+      });
+      marker1vs1 = L.marker(latlng, { icon: avatarIcon }).addTo(map1vs1).bindPopup('Tu apuesta').openPopup();
+    }
+    const hint = document.getElementById('hint-1vs1');
+    if(hint) { hint.innerHTML = 'Tu apuesta está marcada. Presioná "Adivinar".'; hint.style.color = '#94a3b8'; }
+  });
+
+  document.getElementById('btn-guess-1vs1').addEventListener('click', submitGuess1vs1);
+  document.getElementById('btn-next-1vs1').addEventListener('click', nextTurn1vs1);
+
+  // ==================== INICIALIZACION ====================
+  initAvatars();
+  const chip = document.getElementById('player-avatar-chip');
+  if(chip) chip.textContent = playerAvatar;
+
+  document.getElementById('btn-solo').addEventListener('click', startSoloGame);
+  document.getElementById('btn-1vs1').addEventListener('click', function() { showScreen('setup1vs1'); });
+  document.getElementById('btn-start-1vs1').addEventListener('click', start1vs1Game);
+  document.getElementById('btn-qr').addEventListener('click', function() { window.open('qr_generator.html', '_blank'); });
+
+  showScreen('login');
+})();
+</script>
+</body>
+</html>
