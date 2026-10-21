@@ -473,8 +473,9 @@
     zoomControl: true, minZoom: 14, maxZoom: 18,
     maxBounds: sarmientoBounds, maxBoundsViscosity: 1.0
   });
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, attribution: '© Esri'
+  L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    maxZoom: 20, attribution: '© Google'
   }).addTo(map);
   map.setView(SARMIENTO_CENTER, 15);
   map.invalidateSize();
@@ -484,8 +485,9 @@
     zoomControl: true, minZoom: 14, maxZoom: 18,
     maxBounds: sarmientoBounds, maxBoundsViscosity: 1.0
   });
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, attribution: '© Esri'
+  L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    maxZoom: 20, attribution: '© Google'
   }).addTo(map1vs1);
   map1vs1.setView(SARMIENTO_CENTER, 15);
   map1vs1.invalidateSize();
