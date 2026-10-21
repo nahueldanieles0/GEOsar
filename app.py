@@ -15,23 +15,38 @@ Requisitos:
 
 import math
 import random
+import os
 
 from flask import Flask, jsonify, request, render_template, send_from_directory
+from supabase import create_client, Client
 
 app = Flask(__name__)
 
+# ---------------------------------------------------------------------------
+# Configuración de Supabase
+# ---------------------------------------------------------------------------
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 
+if not SUPABASE_URL or not SUPABASE_KEY:
+    print("⚠️ Warning: SUPABASE_URL or SUPABASE_KEY not set in environment variables")
+
+supabase: Client = None
+if SUPABASE_URL and SUPABASE_KEY:
+    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+# ---------------------------------------------------------------------------
+# Rutas de Archivos Estáticos
+# ---------------------------------------------------------------------------
 @app.get("/staticimg/<path:filename>")
 def staticimg(filename):
     """Sirve las imágenes guardadas en la carpeta staticimg/."""
     return send_from_directory("staticimg", filename)
 
-
 @app.get("/logo.png")
 def logo():
     """Sirve el logo del pueblo."""
     return send_from_directory(".", "logo.png")
-
 
 @app.get("/favicon.ico")
 def favicon():
@@ -39,10 +54,53 @@ def favicon():
     return send_from_directory(".", "favicon.ico")
 
 
-# ---------------------------------------------------------------------------
-# Configuración del juego
-# ---------------------------------------------------------------------------
-MAX_SCORE = 3000  # Puntaje máximo por acierto exacto (0 km)
+@app.post("/api/user")
+def handle_user():
+    """
+    Registra o recupera un usuario por su nombre.
+    Recibe { "username": "nombre" }
+    """
+    data = request.get_json(silent=True) or {}
+    username = data.get("username", "").strip().lower()
+
+    if not username:
+        return jsonify({"error": "El nombre de usuario es requerido"}), 400
+
+    if not supabase:
+        return jsonify({"error": "Supabase no configurado"}), 500
+
+    # Buscar si el usuario ya existe
+    response = supabase.table("profiles").select("*").eq("username", username).execute()
+    user = response.data[0] if response.data else None
+
+    if not user:
+        # Crear usuario nuevo
+        new_user = supabase.table("profiles").insert({"username": username}).execute()
+        user = new_user.data[0] if new_user.data else None
+
+    return jsonify({"user": user})
+
+
+@app.get("/api/leaderboard")
+def get_leaderboard():
+    """
+    Obtiene el ranking global de los mejores puntajes.
+    """
+    if not supabase:
+        return jsonify({"error": "Supabase no configurado"}), 500
+
+    # Unir la tabla de scores con profiles para tener el nombre del usuario
+    # Nota: Supabase permite joins simples mediante la sintaxis de selección
+    response = supabase.table("scores").select("score, profiles(username)").order("score", desc=True).limit(10).execute()
+
+    leaderboard = []
+    for entry in response.data:
+        leaderboard.append({
+            "username": entry["profiles"]["username"] if entry["profiles"] else "Anónimo",
+            "score": entry["score"]
+        })
+
+    return jsonify(leaderboard)
 
 # Ubicaciones reales de Capitán Sarmiento con coordenadas exactas.
 # Las coordenadas lat/lng NO se envían al cliente en /api/location para evitar trampas.
@@ -236,17 +294,21 @@ def get_random_location():
 @app.post("/api/guess")
 def submit_guess():
     """
-    Recibe { location_id, lat, lng }, calcula la distancia real con Haversine
-    y devuelve la distancia en kilómetros y un puntaje de 0 a 5000.
+    Recibe { location_id, lat, lng, user_id }, calcula la distancia real
+    y guarda el resultado en Supabase.
     """
     data = request.get_json(silent=True) or {}
 
     location_id = data.get("location_id")
+    user_id = data.get("user_id")
     try:
         guess_lat = float(data.get("lat"))
         guess_lng = float(data.get("lng"))
     except (TypeError, ValueError):
         return jsonify({"error": "lat y lng deben ser números válidos"}), 400
+
+    if not user_id:
+        return jsonify({"error": "user_id es requerido para guardar el puntaje"}), 400
 
     location = next((l for l in LOCATIONS if l["id"] == location_id), None)
     if location is None:
@@ -254,6 +316,18 @@ def submit_guess():
 
     distance_km = haversine(guess_lat, guess_lng, location["lat"], location["lng"])
     score = compute_score(distance_km)
+
+    # Guardar el resultado en Supabase
+    if supabase:
+        try:
+            supabase.table("scores").insert({
+                "user_id": user_id,
+                "score": score,
+                "distance_km": distance_km,
+                "location_id": location_id
+            }).execute()
+        except Exception as e:
+            print(f"Error guardando score: {e}")
 
     return jsonify(
         {
