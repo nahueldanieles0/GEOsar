@@ -217,5 +217,5 @@ MIT — ver [LICENSE](LICENSE).
 ---
 
 <p align="center">
-  <sub>Hecho con 🧉 en Argentina · <a href="https://github.com/nahueldanieles0/GEOsar">github.com/nahueldanieles0/GEOsar</a></sub>
+  <sub>Hecho con 🧉 en Argentina · <a href="https://geosar.vercel.app">geosar.vercel.app</a></sub>
 </p>
