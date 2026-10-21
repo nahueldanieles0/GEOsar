@@ -46,31 +46,7 @@ Una web app mobile-first para jugar en el navegador del celular. Sin instalar na
 | **Solo** | 5 | 60s c/u | Práctica, mejorar tu record |
 | **1 vs 1** | 3 c/u | 60s c/u | Competir con alguien al lado |
 | **QR** | — | — | Compartir la partida en la misma WiFi |
-
 > **QR**: desde la pantalla inicial tocás "JUGAR DESDE CELULAR" → se genera un código QR. El otro jugador lo escanea y entra directo a la misma partida (modo 1 vs 1).
-
----
-
-## 🏙️ Lugares incluidos (14 reales)
-
-Todos con foto panorámica, coordenadas exactas y descripción:
-
-| Lugar | Qué es |
-|-------|--------|
-| Plaza San Martín | Plaza principal, corazón del pueblo |
-| La Estación | Antigua estación Ferrocarril Belgrano |
-| Iglesia | Iglesia del pueblo, cerca de la plaza |
-| Centro de Cultura | Espacio cultural y artístico |
-| Hospital San Carlos | Hospital de la comunidad |
-| Estatua del Perro | Monumento emblemático |
-| Efecto | Ubicación "Efecto" |
-| Escuela 1 | Escuela primaria N°1 |
-| Me Encanta | Lugar "Me Encanta" |
-| San Carlos | Zona San Carlos |
-| Sparta | Lugar "Sparta" |
-| Surita | Zona Surita |
-| Techada | Lugar "Techada" |
-| Casa de Cultura | (Duplicado intencional para más variedad) |
 
 ---
 
@@ -207,15 +183,6 @@ MIT — ver [LICENSE](LICENSE).
 
 ---
 
-## 🙏 Créditos
-
-- **Leaflet.js** + **OpenStreetMap/Esri** — mapa
-- **OpenClaw** — inspiración del design system y estructura de README
-- **Supabase** — backend gratis
-- **Capitán Sarmiento** — el pueblo más lindo de la Provincia 🇦🇷
-
----
-
 <p align="center">
-  <sub>Hecho con 🧉 en Argentina · <a href="https://geosar.vercel.app">geosar.vercel.app</a></sub>
+  <sub><a href="https://geosar.vercel.app">geosar.vercel.app</a></sub>
 </p>
