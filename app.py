@@ -338,7 +338,7 @@ def get_random_location():
 
 @app.post("/api/guess")
 def submit_guess():
-    """Solo modo Solo: recibe {location_id, lat, lng, user_id}, calcula score y guarda."""
+    """Solo modo Solo: recibe {location_id, lat, lng, user_id opcional}, calcula score y guarda si hay usuario."""
     data = request.get_json(silent=True) or {}
     location_id = data.get("location_id")
     user_id = data.get("user_id")
@@ -348,9 +348,6 @@ def submit_guess():
     except (TypeError, ValueError):
         return jsonify({"error": "lat y lng deben ser números válidos"}), 400
 
-    if not user_id:
-        return jsonify({"error": "user_id requerido para guardar puntuación"}), 400
-
     location = next((l for l in LOCATIONS if l["id"] == location_id), None)
     if location is None:
         return jsonify({"error": "location_id no válido"}), 404
@@ -358,7 +355,7 @@ def submit_guess():
     distance_km = haversine(guess_lat, guess_lng, location["lat"], location["lng"])
     score = compute_score(distance_km)
 
-    if supabase:
+    if supabase and user_id:
         try:
             supabase.table("scores").insert({
                 "user_id": user_id, "score": score,
