@@ -310,7 +310,7 @@ header {
 /* ----- Result / Reveal ----- */
 .result { margin-top: 12px; padding: 16px; border-radius: var(--radius-md); background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; display: none; text-align: center; animation: scale-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 .result.show { display: block; }
-.reveal { margin-top: 10px; font-size: 0.9rem; color: #475569; line-height: 1.6; opacity: 0; animation: fade-in 0.4s ease-out 0.1s forwards; }
+.reveal { margin-top: 10px; font-size: 0.9rem; color: #475569; line-height: 1.6; }
 .reveal b { color: #0f172a; }
 .hint { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 8px; text-align: center; min-height: 1.2em; }
 

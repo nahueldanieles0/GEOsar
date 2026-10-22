@@ -270,7 +270,7 @@
   .stat { font-size: 1.5rem; font-weight: 800; }
   .stat.distance { color: #0ea5e9; }
   .stat.score { color: #16a34a; }
-  .reveal { margin-top: 10px; font-size: 0.9rem; color: #475569; line-height: 1.6; opacity: 0; animation: fade-in 0.4s ease-out 0.1s forwards; }
+  .reveal { margin-top: 10px; font-size: 0.9rem; color: #475569; line-height: 1.6; }
   .reveal b { color: #0f172a; }
   .hint { font-size: 0.85rem; color: #94a3b8; margin-top: 8px; text-align: center; min-height: 1.2em; transition: color 0.2s ease; }
 
@@ -824,6 +824,18 @@
     await loadLocation();
   }
 
+  function buildRevealHTML(location) {
+    const loc = location || {};
+    const lat = Number(loc.lat);
+    const lng = Number(loc.lng);
+    const coords = Number.isFinite(lat) && Number.isFinite(lng)
+      ? lat.toFixed(4) + ', ' + lng.toFixed(4)
+      : 'No disponibles';
+    return '<b>Ubicación real:</b> ' + (loc.name || 'Ubicación desconocida') + '<br>' +
+      '<b>Coordenadas:</b> ' + coords + '<br>' +
+      '<b>Descripción:</b> ' + (loc.description || 'Sin descripción.');
+  }
+
   async function submitGuessSolo() {
     if (!marker) {
       const hint = document.getElementById('hint');
@@ -857,10 +869,7 @@
       if(total) total.textContent = totalScore;
 
       const reveal = document.getElementById('reveal');
-      if(reveal) reveal.innerHTML =
-        '<b>Ubicación real:</b> ' + data.location.name + '<br>' +
-        '<b>Coordenadas:</b> ' + data.location.lat.toFixed(4) + ', ' + data.location.lng.toFixed(4) + '<br>' +
-        '<b>Descripción:</b> ' + data.location.description;
+      if(reveal) reveal.innerHTML = buildRevealHTML(data.location);
 
       realMarker = L.marker([data.location.lat, data.location.lng], {
         icon: L.icon({
@@ -1037,10 +1046,7 @@
       if(score) score.textContent = data.score;
 
       const reveal = document.getElementById('reveal-1vs1');
-      if(reveal) reveal.innerHTML =
-        '<b>Ubicación real:</b> ' + data.location.name + '<br>' +
-        '<b>Coordenadas:</b> ' + data.location.lat.toFixed(4) + ', ' + data.location.lng.toFixed(4) + '<br>' +
-        '<b>Descripción:</b> ' + data.location.description;
+      if(reveal) reveal.innerHTML = buildRevealHTML(data.location);
 
       realMarker1vs1 = L.marker([data.location.lat, data.location.lng], {
         icon: L.icon({
