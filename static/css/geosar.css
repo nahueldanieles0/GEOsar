@@ -253,7 +253,7 @@ header {
   top: 0;
   z-index: 10;
 }
-.game-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.game-header { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap; text-align: center; }
 .game-header h1 {
   margin: 0;
   font-family: 'Playfair Display', serif;
@@ -275,9 +275,9 @@ header {
   overflow: hidden;
 }
 .player-name { color: var(--color-text-muted); font-size: 0.9rem; }
-.hud { display: flex; gap: 16px; font-size: 0.95rem; }
+.hud { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 0.95rem; }
 .hud b { color: var(--color-text-muted); }
-#timer { font-weight: 800; color: var(--color-danger); font-variant-numeric: tabular-nums; }
+#timer { font-weight: 800; color: var(--color-text); font-variant-numeric: tabular-nums; }
 #timer.warning { color: var(--color-warning); animation: pulse-subtle 0.5s ease-in-out infinite; }
 #timer.danger { color: var(--color-danger); animation: pulse-subtle 0.3s ease-in-out infinite; }
 
@@ -351,7 +351,7 @@ html.desktop-blocked #screen-desktop-block { display: flex; }
   .screen { padding: 12px; }
   .card { padding: 16px; border-radius: var(--radius-md); }
   header { padding: 8px 12px; }
-  .game-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .game-header { flex-direction: column; align-items: center; gap: 4px; }
   .game-header h1 { font-size: 1.2rem; }
   .hud { font-size: 0.85rem; gap: 12px; }
   .player-avatar-chip { width: 28px; height: 28px; font-size: 16px; }

@@ -162,7 +162,7 @@
     
     /* Game header */
     header { padding: 8px 12px; }
-    .game-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .game-header { flex-direction: column; align-items: center; gap: 4px; }
     .game-header h1 { font-size: 1.2rem; }
     .hud { font-size: 0.85rem; gap: 12px; }
     .hud div { font-size: 0.85rem; }
@@ -222,17 +222,17 @@
 /* ===== PANTALLAS DE JUEGO ===== */
   #screen-game, #screen-game-1vs1 { padding: 0; }
   header { background: #050510; border-bottom: 1px solid #334155; padding: 10px 20px; position: sticky; top: 0; z-index: 10; }
-  .game-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .game-header { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap; text-align: center; }
   .game-header h1 { margin: 0; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: #38bdf8; }
   .player-info { display: flex; align-items: center; gap: 10px; }
   .player-avatar-chip { width: 32px; height: 32px; border-radius: 50%; background: #334155; border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; }
   .player-name { color: #94a3b8; font-size: 0.9rem; }
-  .hud { display: flex; gap: 16px; font-size: 0.95rem; }
+  .hud { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 0.95rem; }
   .hud b { color: #94a3b8; }
-  #timer { font-weight: 800; color: #f87171; font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
+  #timer { font-weight: 800; color: #e8eef6; font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
   #timer.warning { color: #fbbf24; animation: pulse-subtle 0.5s ease-in-out infinite; }
   #timer.danger { color: #f87171; animation: pulse-subtle 0.3s ease-in-out infinite; }
-  #timer-1vs1 { font-weight: 800; color: #f87171; font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
+  #timer-1vs1 { font-weight: 800; color: #e8eef6; font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
   #timer-1vs1.warning { color: #fbbf24; animation: pulse-subtle 0.5s ease-in-out infinite; }
   #timer-1vs1.danger { color: #f87171; animation: pulse-subtle 0.3s ease-in-out infinite; }
 
@@ -310,7 +310,7 @@
     .avatar-emoji { font-size: 40px; }
     .avatar-card { padding: 10px; }
     header { padding: 8px 12px; }
-    .game-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .game-header { flex-direction: column; align-items: center; gap: 4px; }
     .game-header h1 { font-size: 1.2rem; }
     .hud { font-size: 0.85rem; gap: 12px; }
     .hud div { font-size: 0.85rem; }
@@ -453,13 +453,8 @@
 <div id="screen-game" class="screen star-bg">
   <header>
     <div class="game-header">
-      <div class="player-info">
-        <div class="player-avatar-chip" id="player-avatar-chip">👤</div>
-        <div>
-          <h1 id="round-label">Ronda <span id="round-num">1</span> / 5</h1>
-          <div class="player-name" id="player-display">Jugador: <span id="player-name"></span></div>
-        </div>
-      </div>
+      <h1 id="round-label">Ronda <span id="round-num">1</span> / 5</h1>
+      <div class="player-name" id="player-display">Jugador: <span id="player-name"></span></div>
       <div class="hud">
         <div>Puntuación: <b id="total-score">0</b></div>
         <div>Tiempo: <span id="timer">15s</span></div>
@@ -494,16 +489,11 @@
 <div id="screen-game-1vs1" class="screen star-bg">
   <header>
     <div class="game-header">
-      <div class="player-info">
-        <div class="player-avatar-chip" id="p1-avatar-chip">👤</div>
-        <div>
-          <h1 id="round-label-1vs1">Ronda <span id="round-num-1vs1">1</span> / 3</h1>
-          <div class="player-name" id="player-display-1vs1">Turno: <span id="turn-name"></span></div>
-        </div>
-      </div>
+      <h1 id="round-label-1vs1">Ronda <span id="round-num-1vs1">1</span> / 3</h1>
+      <div class="player-name" id="player-display-1vs1">Turno: <span id="turn-name"></span></div>
       <div class="hud">
         <div><b id="p1-score">0</b> / <b id="p2-score">0</b> puntos</div>
-        <div>Tiempo: <span id="timer-1vs1" class="hud">30s</span></div>
+        <div>Tiempo: <span id="timer-1vs1">30s</span></div>
       </div>
     </div>
   </header>
@@ -799,8 +789,6 @@
       return;
     }
     const pImg = document.getElementById('pano-img');
-    if(pTitle) pTitle.textContent = currentLocation.name;
-    if(pDesc) pDesc.textContent = currentLocation.description;
     if(pImg) {
       pImg.classList.add('loading');
       pImg.onload = () => pImg.classList.remove('loading');
@@ -917,14 +905,14 @@
     playerAvatar = AVATARS[selectedSoloAvatar].emoji;
     const pn = document.getElementById('player-name');
     if(pn) pn.textContent = playerName;
-    const chip = document.getElementById('player-avatar-chip');
-    if(chip) chip.textContent = playerAvatar;
     currentRound = 0;
     totalScore = 0;
     ubicacionesUsadasSolo.clear();
     const ts = document.getElementById('total-score');
     if(ts) ts.textContent = '0';
     showScreen('game');
+    map.invalidateSize();
+    setTimeout(() => map.invalidateSize(), 150);
     nextRoundSolo();
   }
 
@@ -961,8 +949,6 @@
         const turnName = game.current_turn === 1 ? game.p1_name : game.p2_name;
         const tn = document.getElementById('turn-name');
         if(tn) tn.textContent = turnName;
-        const chip = document.getElementById('p1-avatar-chip');
-        if(chip) chip.textContent = game.current_turn === 1 ? game.p1_avatar : game.p2_avatar;
         const p1s = document.getElementById('p1-score');
         if(p1s) p1s.textContent = game.p1_score;
         const p2s = document.getElementById('p2-score');
@@ -1121,8 +1107,6 @@
     if(p2sl) p2sl.textContent = p2Name;
     const tn = document.getElementById('turn-name');
     if(tn) tn.textContent = p1Name;
-    const chip = document.getElementById('p1-avatar-chip');
-    if(chip) chip.textContent = p1Avatar;
 
     p1Score = 0;
     p2Score = 0;
@@ -1146,7 +1130,8 @@
       if (data.game_id) {
         game1vs1Id = data.game_id;
         showScreen('game1vs1');
-        setTimeout(() => { map1vs1.invalidateSize(); }, 100);
+        map1vs1.invalidateSize();
+        setTimeout(() => { map1vs1.invalidateSize(); }, 150);
         loadLocation1vs1();
       } else {
         alert('Error creando partida: ' + (data.error || 'desconocido'));
@@ -1175,8 +1160,6 @@
 
   // ==================== INICIALIZACION ====================
   initAvatars();
-  const chip = document.getElementById('player-avatar-chip');
-  if(chip) chip.textContent = playerAvatar;
 
   // Event listeners
   document.getElementById('btn-jugar').addEventListener('click', function() { showScreen('modeSelect'); });
