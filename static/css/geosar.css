@@ -40,8 +40,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Fondo animado: video del pueblo, silenciado y en loop */
+/* Fondo animado: solo en la pantalla inicial, silenciado y en loop */
 .bg-video {
+  display: none;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -51,6 +52,8 @@ body {
   z-index: -1;
   pointer-events: none;
 }
+
+.bg-video.is-visible { display: block; }
 
 .screen > h1,
 .screen > .subtitle {

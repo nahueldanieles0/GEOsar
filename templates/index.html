@@ -353,7 +353,7 @@
 </head>
 <body>
 
-<video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/static/fondo-poster.jpg" aria-hidden="true">
+<video class="bg-video is-visible" autoplay muted loop playsinline preload="auto" poster="/static/fondo-poster.jpg" aria-hidden="true">
   <source src="/static/fondo.mp4" type="video/mp4">
 </video>
 
@@ -387,7 +387,7 @@
 </div>
 
 <!-- Selección de modo -->
-<div id="screen-mode-select" class="screen">
+<div id="screen-mode-select" class="screen star-bg">
   <h1>GEOSARMIENTO</h1>
   <p class="subtitle">Elegí cómo querés jugar</p>
   <div class="mode-grid">
@@ -407,7 +407,7 @@
 </div>
 
 <!-- Setup Solo -->
-<div id="screen-solo-setup" class="screen">
+<div id="screen-solo-setup" class="screen star-bg">
   <h1>GEOSARMIENTO</h1>
   <p class="subtitle">Modo Solo · 5 rondas · 15 seg por ronda</p>
   <div class="setup-card">
@@ -422,7 +422,7 @@
 </div>
 
 <!-- Setup 1vs1 -->
-<div id="screen-1vs1-setup" class="screen">
+<div id="screen-1vs1-setup" class="screen star-bg">
   <h1>1 VS 1</h1>
   <div class="players-card">
     <div class="player-setup">
@@ -450,7 +450,7 @@
 </div>
 
 <!-- Pantalla de juego SOLO -->
-<div id="screen-game" class="screen">
+<div id="screen-game" class="screen star-bg">
   <header>
     <div class="game-header">
       <div class="player-info">
@@ -491,7 +491,7 @@
 </div>
 
 <!-- Pantalla de juego 1VS1 -->
-<div id="screen-game-1vs1" class="screen">
+<div id="screen-game-1vs1" class="screen star-bg">
   <header>
     <div class="game-header">
       <div class="player-info">
@@ -530,7 +530,7 @@
 </div>
 
 <!-- Pantalla final SOLO -->
-<div id="screen-end" class="screen">
+<div id="screen-end" class="screen star-bg">
   <h1>Partida terminada</h1>
   <div class="final-score">
     <span id="final-total">0</span><div class="label">puntos totales</div>
@@ -539,7 +539,7 @@
 </div>
 
 <!-- Pantalla final 1VS1 -->
-<div id="screen-end-1vs1" class="screen">
+<div id="screen-end-1vs1" class="screen star-bg">
   <h1>¡Partida 1vs1 terminada!</h1>
   <div class="final-score">
     <span id="winner-name"></span><div class="label">GANADOR</div>
@@ -689,9 +689,22 @@
     end1vs1: document.getElementById('screen-end-1vs1')
   };
 
+  const bgVideo = document.querySelector('.bg-video');
+
   function showScreen(name) {
     Object.values(screens).forEach(s => { if(s) s.classList.remove('active'); });
     if(screens[name]) screens[name].classList.add('active');
+
+    // El video de fondo se muestra solo en la pantalla inicial
+    if (bgVideo) {
+      const mostrarVideo = name === 'ranking';
+      bgVideo.classList.toggle('is-visible', mostrarVideo);
+      if (mostrarVideo) {
+        bgVideo.play().catch(() => {});
+      } else {
+        bgVideo.pause();
+      }
+    }
   }
 
   // ==================== RANKING ====================
