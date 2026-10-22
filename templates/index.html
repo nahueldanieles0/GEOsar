@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="/static/css/geosar.css">
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: #050510; color: #e8eef6; }
+  html { background: #050510; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: transparent; color: #e8eef6; }
 
   .star-bg {
     background-image: 
@@ -54,7 +55,7 @@
   #screen-ranking .btn-play:hover { background: #7dd3fc; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4); }
   #screen-ranking .btn-play:active { transform: translateY(0); }
   #screen-ranking .btn-play:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
-  #screen-ranking .ranking-note { margin-top: 12px; font-size: 0.75rem; color: #64748b; text-align: center; }
+  #screen-ranking .ranking-note { margin-top: 12px; font-size: 0.75rem; color: #94a3b8; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
 
   /* Stagger delays for table rows */
   #screen-ranking .ranking-table tbody tr:nth-child(1) td { animation-delay: 0.05s; }
@@ -352,6 +353,10 @@
 </head>
 <body>
 
+<video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/static/fondo-poster.jpg" aria-hidden="true">
+  <source src="/static/fondo.mp4" type="video/mp4">
+</video>
+
 <!-- Pantalla de bloqueo para computadoras -->
 <div id="screen-desktop-block">
   <h1>Vista de computadora no disponible</h1>
@@ -359,7 +364,7 @@
 </div>
 
 <!-- Pantalla inicial: RANKING + JUGAR -->
-<div id="screen-ranking" class="screen star-bg active">
+<div id="screen-ranking" class="screen active">
   <h1>GEOSARMIENTO</h1>
   <p class="subtitle">Capitán Sarmiento · Provincia de Buenos Aires · Cuna de la Bandera Bonaerense</p>
 
@@ -382,7 +387,7 @@
 </div>
 
 <!-- Selección de modo -->
-<div id="screen-mode-select" class="screen star-bg">
+<div id="screen-mode-select" class="screen">
   <h1>GEOSARMIENTO</h1>
   <p class="subtitle">Elegí cómo querés jugar</p>
   <div class="mode-grid">
@@ -402,7 +407,7 @@
 </div>
 
 <!-- Setup Solo -->
-<div id="screen-solo-setup" class="screen star-bg">
+<div id="screen-solo-setup" class="screen">
   <h1>GEOSARMIENTO</h1>
   <p class="subtitle">Modo Solo · 5 rondas · 15 seg por ronda</p>
   <div class="setup-card">
@@ -417,7 +422,7 @@
 </div>
 
 <!-- Setup 1vs1 -->
-<div id="screen-1vs1-setup" class="screen star-bg">
+<div id="screen-1vs1-setup" class="screen">
   <h1>1 VS 1</h1>
   <div class="players-card">
     <div class="player-setup">
@@ -445,7 +450,7 @@
 </div>
 
 <!-- Pantalla de juego SOLO -->
-<div id="screen-game" class="screen star-bg">
+<div id="screen-game" class="screen">
   <header>
     <div class="game-header">
       <div class="player-info">
@@ -486,7 +491,7 @@
 </div>
 
 <!-- Pantalla de juego 1VS1 -->
-<div id="screen-game-1vs1" class="screen star-bg">
+<div id="screen-game-1vs1" class="screen">
   <header>
     <div class="game-header">
       <div class="player-info">
@@ -525,7 +530,7 @@
 </div>
 
 <!-- Pantalla final SOLO -->
-<div id="screen-end" class="screen star-bg">
+<div id="screen-end" class="screen">
   <h1>Partida terminada</h1>
   <div class="final-score">
     <span id="final-total">0</span><div class="label">puntos totales</div>
@@ -534,7 +539,7 @@
 </div>
 
 <!-- Pantalla final 1VS1 -->
-<div id="screen-end-1vs1" class="screen star-bg">
+<div id="screen-end-1vs1" class="screen">
   <h1>¡Partida 1vs1 terminada!</h1>
   <div class="final-score">
     <span id="winner-name"></span><div class="label">GANADOR</div>
