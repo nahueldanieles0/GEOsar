@@ -2813,6 +2813,19 @@
     session = readSession();
     updateAuthUI();
 
+    // Algunos navegadores bloquean el autoplay hasta que el video puede reproducirse
+    // o hasta el primer gesto. Reintentamos sin interrumpir la experiencia.
+    const heroVideo = $("#hero-video");
+    if (heroVideo) {
+      heroVideo.muted = true;
+      heroVideo.addEventListener("canplay", () => {
+        if (currentScreen === "menu" && heroVideo.paused) heroVideo.play().catch(() => {});
+      });
+      document.addEventListener("pointerdown", () => {
+        if (currentScreen === "menu" && heroVideo.paused) heroVideo.play().catch(() => {});
+      }, { once: true, passive: true });
+    }
+
     const initialScreen = window.location.hash.replace("#", "");
     if (initialScreen === "leaderboard") {
       showScreen("leaderboard");
