@@ -34,28 +34,206 @@
   .screen { display: none; min-height: 100vh; padding: 20px; }
   .screen.active { display: flex; flex-direction: column; }
 
-  #screen-ranking { align-items: stretch; justify-content: flex-start; text-align: center; padding-top: 10px; }
-  #screen-ranking h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 900; margin: 0 0 4px; color: #38bdf8; letter-spacing: 2px; text-transform: uppercase; }
-  #screen-ranking .subtitle { font-size: 1rem; margin-bottom: 16px; color: #94a3b8; }
-  #screen-ranking .ranking-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 16px; max-width: 600px; margin: 0 auto 20px; text-align: left; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
-  #screen-ranking .ranking-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  #screen-ranking .ranking-title h2 { margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #38bdf8; font-size: 1.3rem; }
-  #screen-ranking .ranking-badge { background: #38bdf8; color: #050510; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; animation: pulse-subtle 2s ease-in-out infinite; }
-  #screen-ranking .ranking-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  #screen-ranking .ranking-table th, #screen-ranking .ranking-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #334155; opacity: 0; animation: rise 0.4s ease-out forwards; }
-  #screen-ranking .ranking-table th { color: #38bdf8; font-weight: 600; }
-  #screen-ranking .ranking-table td.pos { font-weight: 700; color: #38bdf8; width: 40px; }
-  #screen-ranking .ranking-table td.name { color: #e8eef6; }
-  #screen-ranking .ranking-table td.score { font-weight: 700; color: #16a34a; text-align: right; width: 80px; }
+  /* Portada: briefing de misión sobre el video */
+  #screen-ranking {
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    min-height: 100vh;
+    padding: clamp(24px, 7vh, 64px) 18px;
+    background: linear-gradient(180deg, rgba(5, 5, 16, 0.18) 0%, rgba(5, 5, 16, 0.5) 55%, rgba(5, 5, 16, 0.88) 100%);
+  }
+  .landing-shell {
+    width: 100%;
+    max-width: 430px;
+    margin-block: auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 2.8vh, 24px);
+  }
+  .landing-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #screen-ranking h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 8.6vw, 2.6rem);
+    font-weight: 900;
+    margin: 0;
+    color: #7dd3fc;
+    letter-spacing: 0.05em;
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-shadow: 0 2px 0 rgba(3, 49, 76, 0.9), 0 10px 30px rgba(0, 0, 0, 0.7);
+  }
+  #screen-ranking .subtitle {
+    max-width: 36ch;
+    margin: 0;
+    font-size: clamp(0.78rem, 3.2vw, 0.95rem);
+    line-height: 1.5;
+    color: #cbd5e1;
+    text-wrap: balance;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Panel de ranking con estética de consola */
+  #screen-ranking .ranking-card {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 240px;
+    padding: 14px 15px 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    background:
+      repeating-linear-gradient(0deg, rgba(125, 211, 252, 0.028) 0 1px, transparent 1px 22px),
+      repeating-linear-gradient(90deg, rgba(125, 211, 252, 0.028) 0 1px, transparent 1px 22px),
+      linear-gradient(180deg, rgba(8, 22, 36, 0.94), rgba(4, 12, 21, 0.97));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 3px 16px 3px 16px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(125, 211, 252, 0.16);
+  }
+  #screen-ranking .ranking-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 15px;
+    right: 15px;
+    height: 2px;
+    background: linear-gradient(90deg, #38bdf8, rgba(56, 189, 248, 0.15) 60%, transparent);
+    pointer-events: none;
+  }
+  #screen-ranking .ranking-card::after {
+    content: '';
+    position: absolute;
+    right: 9px;
+    bottom: 9px;
+    width: 16px;
+    height: 16px;
+    border-right: 2px solid rgba(125, 211, 252, 0.5);
+    border-bottom: 2px solid rgba(125, 211, 252, 0.5);
+    pointer-events: none;
+  }
+  #screen-ranking .ranking-title { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+  #screen-ranking .ranking-icon { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; color: #7dd3fc; }
+  #screen-ranking .ranking-icon svg { width: 20px; height: 20px; display: block; }
+  #screen-ranking .ranking-title h2 { min-width: 0; flex: 1; margin: 0; font-family: 'Playfair Display', serif; font-weight: 900; color: #e8eef6; font-size: 1.08rem; letter-spacing: 0.01em; }
+  #screen-ranking .ranking-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 2px;
+    background: rgba(56, 189, 248, 0.08);
+    color: #7dd3fc;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+  #screen-ranking .ranking-badge__dot { width: 5px; height: 5px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 7px #38bdf8; animation: pulse-subtle 2.2s ease-in-out infinite; }
+  #screen-ranking .ranking-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  #screen-ranking .ranking-table th, #screen-ranking .ranking-table td { padding: 8px 6px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.13); opacity: 0; animation: rise 0.4s ease-out forwards; }
+  #screen-ranking .ranking-table th { padding-top: 4px; color: #7dd3fc; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+  #screen-ranking .ranking-table td.pos { width: 38px; color: #7dd3fc; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+  #screen-ranking .ranking-table td.name { color: #e8eef6; font-weight: 600; }
+  #screen-ranking .ranking-table td.score { width: 72px; color: #86efac; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; text-align: right; }
   #screen-ranking .ranking-table tbody tr { transition: background 0.15s ease; }
   #screen-ranking .ranking-table tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
-  #screen-ranking .ranking-empty { text-align: center; color: #94a3b8; padding: 32px 20px; font-size: 0.95rem; }
+  #screen-ranking .ranking-table tbody tr:last-child td { border-bottom: 0; }
+  #screen-ranking .ranking-empty { flex: 1; display: grid; place-items: center; padding: 16px 10px; color: #a8b8c9; font-size: 0.82rem; letter-spacing: 0.03em; text-align: center; }
   #screen-ranking .ranking-empty .skeleton { width: 120px; height: 20px; margin: 8px auto; }
-  #screen-ranking .btn-play { background: #38bdf8; color: #050510; border: none; padding: 16px 32px; border-radius: 12px; font-size: 1.1rem; font-weight: 800; cursor: pointer; width: 100%; max-width: 360px; margin: 0 auto; display: block; text-transform: uppercase; letter-spacing: 1px; transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3); }
-  #screen-ranking .btn-play:hover { background: #7dd3fc; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4); }
-  #screen-ranking .btn-play:active { transform: translateY(0); }
-  #screen-ranking .btn-play:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
-  #screen-ranking .ranking-note { margin-top: 12px; font-size: 0.75rem; color: #94a3b8; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
+
+  /* Botón de lanzamiento: forma de consola, no un botón genérico */
+  .landing-actions { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 11px; }
+  #screen-ranking .btn-play {
+    position: relative;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 66px;
+    padding: 10px 18px 12px 12px;
+    border: 1px solid rgba(224, 242, 254, 0.9);
+    background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 38%, #0ea5e9 72%, #0284c7 100%);
+    color: #04121f;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 17px 100%, 0 calc(100% - 17px));
+    filter: drop-shadow(0 5px 0 #075985) drop-shadow(0 14px 22px rgba(0, 0, 0, 0.45));
+    transition: transform 0.12s ease, filter 0.12s ease, background 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #screen-ranking .btn-play::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 42%);
+    pointer-events: none;
+  }
+  #screen-ranking .btn-play::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: -35%;
+    width: 28%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transform: skewX(-18deg) translateX(-180%);
+    animation: btn-sweep 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  #screen-ranking .btn-play:hover {
+    background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 36%, #38bdf8 72%, #0ea5e9 100%);
+    transform: translateY(-2px);
+    filter: drop-shadow(0 7px 0 #075985) drop-shadow(0 18px 26px rgba(56, 189, 248, 0.26));
+  }
+  #screen-ranking .btn-play:active {
+    transform: translateY(4px);
+    filter: drop-shadow(0 1px 0 #075985) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  }
+  #screen-ranking .btn-play:focus-visible { outline: none; box-shadow: inset 0 0 0 3px #e0f2fe, inset 0 0 0 5px #0c4a6e; }
+  .btn-play__icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: #04121f;
+    color: #7dd3fc;
+    border: 1px solid rgba(224, 242, 254, 0.4);
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+    box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.18);
+  }
+  .btn-play__icon svg { width: 15px; height: 15px; display: block; transform: translateX(1px); }
+  .btn-play__text { position: relative; z-index: 1; display: flex; min-width: 0; flex-direction: column; align-items: flex-start; line-height: 1; }
+  .btn-play__main { font-size: clamp(1.3rem, 5.6vw, 1.65rem); font-weight: 900; letter-spacing: 0.11em; }
+  .btn-play__sub { margin-top: 5px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.18em; color: #0b3b52; }
+  .btn-play__chevrons { position: relative; z-index: 1; display: grid; place-items: center; color: #0b3b52; }
+  .btn-play__chevrons svg { width: 18px; height: 18px; display: block; }
+  #screen-ranking .ranking-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  }
+  #screen-ranking .ranking-note::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.8); }
+  @keyframes btn-sweep {
+    0%, 62% { transform: skewX(-18deg) translateX(-180%); opacity: 0; }
+    70% { opacity: 0.9; }
+    88%, 100% { transform: skewX(-18deg) translateX(560%); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #screen-ranking .btn-play, #screen-ranking .btn-play::after, #screen-ranking .ranking-badge__dot { animation: none; transition: none; }
+  }
 
   /* Stagger delays for table rows */
   #screen-ranking .ranking-table tbody tr:nth-child(1) td { animation-delay: 0.05s; }
@@ -296,11 +474,11 @@
   /* Mobile tweaks */
   @media (max-width: 600px) {
     .screen { padding: 12px; }
-    #screen-ranking { padding-top: 4px; }
-    #screen-ranking h1 { font-size: 2.2rem; }
-    .ranking-card { padding: 12px; border-radius: 12px; }
-    .ranking-table { font-size: 0.85rem; }
-    .ranking-table th, .ranking-table td { padding: 8px 6px; }
+    #screen-ranking { padding: clamp(20px, 6vh, 46px) 14px; }
+    #screen-ranking h1 { font-size: clamp(1.95rem, 8.6vw, 2.35rem); }
+    #screen-ranking .ranking-card { padding: 12px 12px 6px; border-radius: 3px 14px 3px 14px; }
+    #screen-ranking .ranking-table { font-size: 0.82rem; }
+    #screen-ranking .ranking-table th, #screen-ranking .ranking-table td { padding: 7px 5px; }
     .mode-grid { grid-template-columns: 1fr; gap: 12px; }
     .mode-card { padding: 20px; }
     .avatar-grid-1vs1 { grid-template-columns: repeat(6, 1fr); gap: 5px; }
@@ -366,25 +544,49 @@
 
 <!-- Pantalla inicial: RANKING + JUGAR -->
 <div id="screen-ranking" class="screen active">
-  <h1>GEOSARMIENTO</h1>
-  <p class="subtitle">Capitán Sarmiento · Provincia de Buenos Aires · Cuna de la Bandera Bonaerense</p>
-
-  <div class="ranking-card">
-    <div class="ranking-title">
-      <h2>🏆 Ranking Global (Solo)</h2>
-      <span class="ranking-badge">Top 10</span>
+  <div class="landing-shell">
+    <div class="landing-hero">
+      <h1>GEOSARMIENTO</h1>
+      <p class="subtitle">Capitán Sarmiento · Provincia de Buenos Aires · Cuna de la Bandera Bonaerense</p>
     </div>
-    <table class="ranking-table" id="ranking-table">
-      <thead>
-        <tr><th>Pos</th><th>Jugador</th><th>Puntos</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-    <div id="ranking-empty" class="ranking-empty" style="display:none">Cargando ranking...</div>
-  </div>
 
-  <button class="btn-play" id="btn-jugar">JUGAR</button>
-  <p class="ranking-note">El ranking muestra solo partidas en modo <b>Solo</b> (15 seg / 5 rondas).</p>
+    <section class="ranking-card" aria-labelledby="ranking-heading">
+      <div class="ranking-title">
+        <span class="ranking-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/>
+            <path d="M8 5H5v1a4 4 0 0 0 4 4M16 5h3v1a4 4 0 0 1-4 4"/>
+            <path d="M12 12v5M8.5 20h7M10 17v3h4v-3"/>
+          </svg>
+        </span>
+        <h2 id="ranking-heading">Ranking global</h2>
+        <span class="ranking-badge"><span class="ranking-badge__dot"></span>TOP 10</span>
+      </div>
+      <table class="ranking-table" id="ranking-table">
+        <thead>
+          <tr><th>Pos</th><th>Jugador</th><th>Puntos</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div id="ranking-empty" class="ranking-empty" style="display:none">Cargando ranking...</div>
+    </section>
+
+    <div class="landing-actions">
+      <button class="btn-play" id="btn-jugar" type="button" aria-label="Jugar">
+        <span class="btn-play__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>
+        </span>
+        <span class="btn-play__text" aria-hidden="true">
+          <span class="btn-play__main">JUGAR</span>
+          <span class="btn-play__sub">ELEGIR MODO</span>
+        </span>
+        <span class="btn-play__chevrons" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 6 6-6 6"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+      </button>
+      <p class="ranking-note">Ranking Solo · 5 rondas · 15 s</p>
+    </div>
+  </div>
 </div>
 
 <!-- Selección de modo -->
@@ -708,7 +910,7 @@
       const data = await res.json();
       tbody.innerHTML = '';
       if (data.length === 0) {
-        if (empty) { empty.style.display = 'block'; empty.textContent = 'Aún no hay puntuaciones. ¡Sé el primero!'; }
+        if (empty) { empty.style.display = 'grid'; empty.textContent = 'Aún no hay puntuaciones. ¡Sé el primero!'; }
         return;
       }
       if (empty) empty.style.display = 'none';
@@ -718,7 +920,7 @@
         tbody.appendChild(tr);
       });
     } catch (err) {
-      if (empty) { empty.style.display = 'block'; empty.textContent = 'No se pudo cargar el ranking.'; }
+      if (empty) { empty.style.display = 'grid'; empty.textContent = 'No se pudo cargar el ranking.'; }
     }
   }
 
