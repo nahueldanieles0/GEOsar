@@ -498,5 +498,11 @@ def guess_1vs1():
 @app.get("/")
 def index(): return render_template("index.html")
 
+
+@app.get("/v2")
+def interface_v2():
+    """Prototipo de interfaz Geo/Map con HUD, minimapa y ranking Supabase."""
+    return render_template("geosar-v2.html")
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
