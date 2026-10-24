@@ -3,7 +3,9 @@ GeoGuessr ligero - Capitán Sarmiento, Provincia de Buenos Aires, Argentina.
 Cuna de la Bandera Bonaerense.
 
 Backend: Flask + endpoints API.
-Cliente: templates/index.html (mobile-first, Leaflet.js + Esri satellite).
+Cliente principal: templates/geosar-v2.html (interfaz geo/exploración con HUD,
+minimapa, ranking y auth Supabase).
+Cliente anterior: templates/index.html, disponible en /clasico (modo Solo y 1 VS 1).
 
 Endpoints:
   GET  /api/location            -> ubicación aleatoria (sin coords)
@@ -24,7 +26,7 @@ import os
 import uuid
 from datetime import datetime
 
-from flask import Flask, jsonify, request, render_template, send_from_directory
+from flask import Flask, jsonify, request, render_template, redirect, send_from_directory
 from supabase import create_client, Client
 
 app = Flask(__name__)
@@ -496,13 +498,21 @@ def guess_1vs1():
 
 
 @app.get("/")
-def index(): return render_template("index.html")
+def index():
+    """Interfaz principal: experiencia geo/exploración con HUD y minimapa."""
+    return render_template("geosar-v2.html")
+
+
+@app.get("/clasico")
+def clasico():
+    """Versión anterior (modo Solo y 1 VS 1) conservada como respaldo."""
+    return render_template("index.html")
 
 
 @app.get("/v2")
 def interface_v2():
-    """Prototipo de interfaz Geo/Map con HUD, minimapa y ranking Supabase."""
-    return render_template("geosar-v2.html")
+    """Alias histórico de la interfaz principal."""
+    return redirect("/")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
