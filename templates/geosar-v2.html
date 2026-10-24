@@ -2550,15 +2550,16 @@
         worldCopyJump: false
       }).setView(TOWN_CENTER, 14);
 
-      L.tileLayer(
-        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        { maxZoom: 19, attribution: "Tiles © Esri" }
-      ).addTo(guessMap);
+      L.tileLayer("https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {
+        subdomains: ["mt0", "mt1", "mt2", "mt3"],
+        maxZoom: 20,
+        attribution: "© Google"
+      }).addTo(guessMap);
 
       L.control.zoom({ position: "bottomright" }).addTo(guessMap);
       L.control.attribution({ position: "bottomleft", prefix: false })
         .addTo(guessMap)
-        .addAttribution("Tiles © Esri");
+        .addAttribution("© Google");
 
       // Referencia visual del ejido urbano. No revela la ubicación exacta.
       L.circle(TOWN_CENTER, {
