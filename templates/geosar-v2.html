@@ -2825,6 +2825,13 @@
       document.addEventListener("pointerdown", () => {
         if (currentScreen === "menu" && heroVideo.paused) heroVideo.play().catch(() => {});
       }, { once: true, passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          heroVideo.pause();
+        } else if (currentScreen === "menu" && heroVideo.paused) {
+          heroVideo.play().catch(() => {});
+        }
+      });
     }
 
     const initialScreen = window.location.hash.replace("#", "");
