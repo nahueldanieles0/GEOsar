@@ -2293,25 +2293,14 @@
       authForm.addEventListener("submit", async event => {
         event.preventDefault();
         const data = new FormData(authForm);
-        const email = String(data.get("email") || "").trim();
-        const password = String(data.get("password") || "");
         const username = String(data.get("username") || "").trim();
-        const isRegister = $(".auth-tab.is-active")?.dataset.authTab === "register";
 
-        if (!email || !email.includes("@")) {
-          setAuthMessage("Ingresá un email válido.", true);
-          return;
-        }
-        if (password.length < 6) {
-          setAuthMessage("La contraseña debe tener al menos 6 caracteres.", true);
-          return;
-        }
-        if (isRegister && username.length < 2) {
+        if (username.length < 2) {
           setAuthMessage("Elegí un nombre de explorador.", true);
           return;
         }
         if (!supabaseConfigured()) {
-          setAuthMessage("Supabase no está configurado. Usá el modo demo o completá las claves del script.", true);
+          setAuthMessage("Supabase no está configurado.", true);
           return;
         }
 
@@ -2322,11 +2311,7 @@
         setAuthMessage("");
 
         try {
-          const result = await supabaseAuth(isRegister ? "register" : "login", email, password, username);
-          if (result.needsConfirmation) {
-            setAuthMessage("Cuenta creada. Revisá tu email para confirmar y después ingresá.", false);
-            return;
-          }
+          const result = await handleUserLogin(username);
           writeSession(result);
           closeAuth();
           showToast(`Sesión iniciada como ${result.name}.`);
