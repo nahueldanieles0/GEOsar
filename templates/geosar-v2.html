@@ -1769,35 +1769,18 @@
       <h2 id="auth-title">ENTRÁ A<br><span>GEOSARMIENTO</span></h2>
 
       <div id="auth-form-wrap">
-        <div class="auth-tabs" role="tablist" aria-label="Ingresar o crear cuenta">
-          <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-auth-tab="login">INGRESAR</button>
-          <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-tab="register">CREAR CUENTA</button>
-        </div>
-
         <form class="auth-form" id="auth-form" novalidate>
-          <label class="field" id="field-username" hidden>
+          <label class="field">
             <span>Nombre de explorador</span>
-            <input type="text" name="username" autocomplete="nickname" maxlength="24" placeholder="Ej. Luna">
-          </label>
-          <label class="field">
-            <span>Email</span>
-            <input type="email" name="email" autocomplete="email" placeholder="vos@ejemplo.com" required>
-          </label>
-          <label class="field">
-            <span>Contraseña</span>
-            <input type="password" name="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" minlength="6" required>
+            <input type="text" name="username" autocomplete="nickname" maxlength="24" placeholder="Ej. Luna" required>
           </label>
           <p class="form-message" id="auth-message" role="status" aria-live="polite"></p>
           <button class="btn btn-primary" type="submit" id="auth-submit">
-            <span class="btn-text"><strong>INGRESAR</strong><small>ACCEDER A MI CUENTA</small></span>
-            <span class="btn-arrow" aria-hidden="true">→</span>
-          </button>
-          <button class="btn btn-ghost" type="button" id="btn-demo-login">
-            <span class="btn-text"><strong>CONTINUAR EN MODO DEMO</strong><small>SIN CREAR CUENTA</small></span>
+            <span class="btn-text"><strong>INGRESAR</strong><small>EMPEZAR A EXPLORAR</small></span>
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
         </form>
-        <p class="auth-note">El modo demo guarda tu nombre solo en este navegador. Completá las claves de Supabase en el script para habilitar cuentas reales y el ranking online.</p>
+        <p class="auth-note">Ingresá tu nombre para guardar tus récords en la tabla de clasificaciones.</p>
       </div>
 
       <div class="auth-session" id="auth-session" hidden>
@@ -2274,48 +2257,28 @@
       updateScrollLock();
     }
 
-    async function supabaseAuth(mode, email, password, username) {
-      const base = GEOSAR_CONFIG.SUPABASE_URL.replace(/\/$/, "");
-      const isRegister = mode === "register";
-      const endpoint = isRegister
-        ? `${base}/auth/v1/signup`
-        : `${base}/auth/v1/token?grant_type=password`;
-      const body = isRegister
-        ? { email, password, data: { username } }
-        : { email, password };
-      const headers = {
-        apikey: GEOSAR_CONFIG.SUPABASE_ANON_KEY,
-        "Content-Type": "application/json"
-      };
-      if (!isRegister) headers.Authorization = "Bearer " + GEOSAR_CONFIG.SUPABASE_ANON_KEY;
+    async function handleUserLogin(username) {
+      if (!supabaseConfigured()) {
+        throw new Error("Supabase no está configurado.");
+      }
 
-      const response = await fetch(endpoint, {
+      const response = await fetch("/api/user", {
         method: "POST",
-        headers,
-        body: JSON.stringify(body)
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username })
       });
-      const data = await response.json().catch(() => ({}));
+
       if (!response.ok) {
-        throw new Error(data.msg || data.error_description || data.message || "No se pudo completar la operación.");
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || "No se pudo registrar el usuario.");
       }
 
-      const user = data.user || {};
-      const metadata = user.user_metadata || {};
-      const name = metadata.username || username || (email ? email.split("@")[0] : "Explorador");
-
-      if (isRegister && !data.access_token) {
-        return { needsConfirmation: true, name, email };
-      }
-
-      if (!data.access_token) {
-        throw new Error("Supabase no devolvió una sesión. Revisá la configuración de Auth.");
-      }
+      const data = await response.json();
+      const user = data.user;
 
       return {
-        name,
-        email: user.email || email,
-        accessToken: data.access_token,
-        refreshToken: data.refresh_token || "",
+        name: user.username,
+        id: user.id,
         demo: false
       };
     }
