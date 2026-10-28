@@ -1595,7 +1595,7 @@
             <span class="eyebrow">Ranking global</span>
             <h2 id="lb-title">TABLA DE<br><span>CLASIFICACIONES</span></h2>
           </div>
-          <p>Los exploradores que mejor leen Capitán Sarmiento. Solo se registran partidas del modo Solo.</p>
+          <p>Los exploradores que mejor conozcan Capitán Sarmiento.</p>
         </div>
 
         <div class="lb-card glass">
@@ -2071,8 +2071,12 @@
         const strong = document.createElement("strong");
         strong.textContent = "Todavía no hay exploradores";
         lbEmpty.append(strong, document.createTextNode("Jugá una partida para estrenar la tabla."));
-        lbSource.textContent = source;
-        lbSource.classList.toggle("is-demo", isDemo);
+        if (source) {
+          lbSource.textContent = source;
+          lbSource.classList.toggle("is-demo", isDemo);
+        } else {
+          lbSource.textContent = "";
+        }
         return;
       }
 
