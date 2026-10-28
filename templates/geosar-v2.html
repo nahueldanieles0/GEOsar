@@ -1818,18 +1818,7 @@
     };
 
     // Datos de demostración: se ven si Supabase no está configurado.
-    const DEMO_LEADERBOARD = [
-      { username: "Luna", score: 23840, town: "Capitán Sarmiento" },
-      { username: "Mateo", score: 22110, town: "Capitán Sarmiento" },
-      { username: "Sofía", score: 20870, town: "Arrecifes" },
-      { username: "Bruno", score: 19420, town: "Capitán Sarmiento" },
-      { username: "Valentina", score: 18760, town: "San Antonio de Areco" },
-      { username: "Tomás", score: 17230, town: "Capitán Sarmiento" },
-      { username: "Julián", score: 16480, town: "Pergamino" },
-      { username: "Martina", score: 15910, town: "Capitán Sarmiento" },
-      { username: "Nico", score: 15120, town: "Carmen de Areco" },
-      { username: "Cami", score: 14480, town: "Capitán Sarmiento" }
-    ];
+    const DEMO_LEADERBOARD = [];
 
     // Ubicaciones reales del pueblo. No se revela el nombre hasta responder.
     const LOCATIONS = [
@@ -1987,7 +1976,15 @@
     }
 
     $$("[data-go]").forEach(button => {
-      button.addEventListener("click", () => showScreen(button.dataset.go));
+      button.addEventListener("click", () => {
+        const target = button.dataset.go;
+        if (target === "game" && !session) {
+          openAuth();
+          showToast("Por favor, ingresá tu nombre para jugar.");
+          return;
+        }
+        showScreen(target);
+      });
     });
 
     /* ============================================================
