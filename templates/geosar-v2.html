@@ -2259,10 +2259,6 @@
     }
 
     async function handleUserLogin(username) {
-      if (!supabaseConfigured()) {
-        throw new Error("Supabase no está configurado.");
-      }
-
       const response = await fetch("/api/user", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2297,10 +2293,6 @@
 
         if (username.length < 2) {
           setAuthMessage("Elegí un nombre de explorador.", true);
-          return;
-        }
-        if (!supabaseConfigured()) {
-          setAuthMessage("Supabase no está configurado.", true);
           return;
         }
 
