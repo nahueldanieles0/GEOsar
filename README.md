@@ -105,9 +105,11 @@ Se usa la **fórmula de Haversine** (distancia real en km entre tu tap y la coor
 ## ☁️ Datos y persistencia
 
 - **Supabase** (PostgreSQL serverless) gratis.
-- Tablas: `profiles` (usuarios) + `scores` (puntuaciones por ronda).
-- Ranking global = top 10 por `score` descendente.
+- Tablas: `profiles` (usuarios) + `leaderboard` (puntaje total de cada partida).
+- Al terminar las **5 rondas**, el puntaje total se envía a `leaderboard`.
+- Ranking global = **top 10** con el mejor puntaje por usuario.
 - Sin cuentas, sin passwords: solo **username único**.
+- Si Supabase no está configurado, la app funciona igual con un ranking local en memoria.
 
 ---
 
@@ -118,7 +120,11 @@ Se usa la **fórmula de Haversine** (distancia real en km entre tu tap y la coor
 2. En *Settings → Environment Variables* agregás:
    - `SUPABASE_URL`
    - `SUPABASE_KEY`
-3. Listo: tenés una URL `https://geosar.vercel.app` para compartir.
+3. En el **SQL Editor** de Supabase ejecutás, en orden:
+   - `supabase_migration_profiles_scores.sql`
+   - `supabase_migration_leaderboard.sql`
+   - `supabase_migration_1vs1.sql`
+4. Listo: tenés una URL `https://geosar.vercel.app` para compartir.
 
 ### Local (para desarrollo)
 ```bash
@@ -154,6 +160,7 @@ GEOsar/
 ├── requirements.txt       # flask, supabase, python-dotenv
 ├── vercel.json            # Config Vercel
 ├── .env.example           # Plantilla de variables
+├── supabase_migration_*.sql # Tablas de Supabase (perfiles, ranking, 1vs1)
 ├── README.md              # Este archivo
 ├── LICENSE                # MIT
 ├── static/

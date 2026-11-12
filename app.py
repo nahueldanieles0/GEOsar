@@ -53,7 +53,7 @@ if SUPABASE_URL and SUPABASE_KEY:
 
 # Fallback local cuando Supabase no está configurado (permite jugar sin DB)
 LOCAL_PROFILES = {}  # username -> {id, username}
-LOCAL_SCORES = []    # [{username, score}]
+LOCAL_SCORES = []    # [{username, score, rounds}] -> puntajes totales de partida
 
 # ---------------------------------------------------------------------------
 # Rutas de Archivos Estáticos
@@ -111,28 +111,113 @@ def handle_user():
     return jsonify({"user": user, "storage": "supabase"})
 
 # ---------------------------------------------------------------------------
-# Leaderboard (solo modo Solo)
+# Leaderboard (top 10 por puntaje total de partida)
 # ---------------------------------------------------------------------------
+def normalize_leaderboard_rows(rows, limit=10):
+    """Deja el mejor puntaje por usuario y devuelve el top N ordenado."""
+    best = {}
+    for row in rows or []:
+        username = str(row.get("username") or row.get("name") or "Explorador").strip() or "Explorador"
+        try:
+            score = int(round(float(row.get("score") or 0)))
+        except (TypeError, ValueError):
+            continue
+        key = username.lower()
+        if key not in best or score > best[key]["score"]:
+            best[key] = {
+                "username": username,
+                "score": score,
+                "town": row.get("town") or "Capitán Sarmiento",
+                "avatar_url": row.get("avatar_url") or "",
+            }
+    return sorted(best.values(), key=lambda item: item["score"], reverse=True)[:limit]
+
+
 @app.get("/api/leaderboard")
 def get_leaderboard():
+    """Devuelve el top 10 de puntajes totales (5 rondas)."""
     if not supabase:
-        ordered = sorted(LOCAL_SCORES, key=lambda x: x.get("score", 0), reverse=True)[:10]
-        return jsonify(ordered)
+        return jsonify(normalize_leaderboard_rows(LOCAL_SCORES))
+
+    rows = []
+    try:
+        response = supabase.table("leaderboard").select("*").order("score", desc=True).limit(100).execute()
+        rows = response.data or []
+    except Exception as e:
+        print(f"Error leyendo tabla leaderboard: {e}")
+
+    # Compatibilidad: si todavía no hay puntajes totales, usar la tabla scores histórica.
+    if not rows:
+        try:
+            response = supabase.table("scores").select("score, profiles(username)").order("score", desc=True).limit(100).execute()
+            for entry in response.data or []:
+                profile = entry.get("profiles") or {}
+                rows.append({"username": profile.get("username"), "score": entry.get("score", 0)})
+        except Exception as e:
+            print(f"Error leyendo tabla scores histórica: {e}")
+
+    return jsonify(normalize_leaderboard_rows(rows))
+
+
+@app.post("/api/leaderboard")
+def save_leaderboard():
+    """Guarda el puntaje total cuando termina una partida de 5 rondas."""
+    data = request.get_json(silent=True) or {}
+    username = str(data.get("username", "")).strip().lower()
+
+    if not username:
+        return jsonify({"error": "El nombre de usuario es requerido"}), 400
 
     try:
-        response = supabase.table("scores").select("score, profiles(username)").order("score", desc=True).limit(10).execute()
-    except Exception as e:
-        print(f"Error en /api/leaderboard con Supabase: {e}")
-        return jsonify({"error": f"Error de Supabase: {e}"}), 500
+        score = int(round(float(data.get("score"))))
+    except (TypeError, ValueError):
+        return jsonify({"error": "El puntaje debe ser un número válido"}), 400
 
-    leaderboard = []
-    for entry in response.data:
-        leaderboard.append({
-            "username": entry["profiles"]["username"] if entry.get("profiles") else "Anónimo",
-            "score": entry["score"]
-        })
+    if score < 0:
+        return jsonify({"error": "El puntaje no puede ser negativo"}), 400
 
-    return jsonify(leaderboard)
+    try:
+        rounds = int(data.get("rounds", 5))
+    except (TypeError, ValueError):
+        rounds = 5
+
+    entry = {"username": username, "score": score, "rounds": rounds}
+
+    if not supabase:
+        LOCAL_SCORES.append(entry)
+        return jsonify({"saved": True, "storage": "local", "entry": entry})
+
+    # Probamos variantes para tolerar tablas creadas con columnas distintas.
+    last_error = None
+    payloads = (
+        entry,
+        {"username": username, "score": score},
+        {"username": username, "score": score, "town": "Capitán Sarmiento", "avatar_url": ""},
+        {"username": username, "score": score, "rounds": rounds, "town": "Capitán Sarmiento", "avatar_url": ""},
+    )
+    for payload in payloads:
+        try:
+            response = supabase.table("leaderboard").insert(payload).execute()
+            saved = response.data[0] if response.data else payload
+            return jsonify({"saved": True, "storage": "supabase", "entry": saved})
+        except Exception as e:
+            last_error = e
+
+    print(f"Error guardando puntaje en leaderboard: {last_error}")
+    error_text = str(last_error)
+    if "leaderboard" in error_text and (
+        "does not exist" in error_text or "Could not find" in error_text or "PGRST205" in error_text
+    ):
+        return jsonify({
+            "error": "Falta la tabla leaderboard en Supabase. Ejecutá supabase_migration_leaderboard.sql en el SQL Editor."
+        }), 500
+
+    if "row-level security" in error_text or "permission denied" in error_text.lower():
+        return jsonify({
+            "error": "Faltan permisos RLS en leaderboard. Volvé a ejecutar supabase_migration_leaderboard.sql."
+        }), 500
+
+    return jsonify({"error": f"No se pudo guardar el puntaje: {last_error}"}), 500
 
 # ---------------------------------------------------------------------------
 # Ubicaciones (Capitán Sarmiento)

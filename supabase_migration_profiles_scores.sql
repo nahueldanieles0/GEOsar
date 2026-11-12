@@ -18,8 +18,14 @@ alter table profiles enable row level security;
 alter table scores enable row level security;
 
 -- Políticas públicas simples (ajusta en producción si lo deseas)
-create policy if not exists "Public read profiles" on profiles for select using (true);
-create policy if not exists "Public insert profiles" on profiles for insert with check (true);
+drop policy if exists "Public read profiles" on profiles;
+create policy "Public read profiles" on profiles for select using (true);
 
-create policy if not exists "Public read scores" on scores for select using (true);
-create policy if not exists "Public insert scores" on scores for insert with check (true);
+drop policy if exists "Public insert profiles" on profiles;
+create policy "Public insert profiles" on profiles for insert with check (true);
+
+drop policy if exists "Public read scores" on scores;
+create policy "Public read scores" on scores for select using (true);
+
+drop policy if exists "Public insert scores" on scores;
+create policy "Public insert scores" on scores for insert with check (true);

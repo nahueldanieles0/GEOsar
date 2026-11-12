@@ -1141,6 +1141,9 @@
     .final-stats div { padding: 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(255, 255, 255, 0.035); }
     .final-stats span { display: block; color: var(--muted-2); font-size: 6.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
     .final-stats strong { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 22px; font-weight: 500; }
+    .final-save { margin: 0 0 14px; color: var(--muted-2); font-size: 8px; font-weight: 800; letter-spacing: 0.12em; text-align: center; text-transform: uppercase; }
+    .final-save.is-ok { color: var(--lime); }
+    .final-save.is-error { color: var(--danger, #ff7b7b); }
 
     /* ============================================================
        9. LOGIN / REGISTRO
@@ -1744,6 +1747,16 @@
         <div><span>Promedio</span><strong id="final-avg">0</strong></div>
       </div>
 
+      <p class="final-save" id="final-save" role="status" aria-live="polite"></p>
+
+      <button class="btn btn-ghost" type="button" data-go="leaderboard">
+        <span class="btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v1a4 4 0 0 0 4 4M17 5h3v1a4 4 0 0 1-4 4"/></svg>
+        </span>
+        <span class="btn-text"><strong>VER TOP 10</strong><small>RANKING GLOBAL</small></span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </button>
+
       <button class="btn btn-primary" type="button" id="btn-play-again">
         <span class="btn-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 5v6h-6"/></svg>
@@ -1813,7 +1826,7 @@
       SUPABASE_URL: "", // Ej: "https://tu-proyecto.supabase.co"
       SUPABASE_ANON_KEY: "", // Ej: "eyJhbGciOi..."
       LEADERBOARD_TABLE: "leaderboard",
-      LEADERBOARD_SELECT: "username,score,town,avatar_url",
+      LEADERBOARD_SELECT: "username,score",
       LEADERBOARD_LIMIT: 10
     };
 
@@ -2130,24 +2143,29 @@
       btnRefresh.classList.add("is-spinning");
 
       try {
-        if (supabaseConfigured()) {
-          const rows = await fetchSupabaseLeaderboard();
-          renderLeaderboard(rows, "SUPABASE · LIVE", false);
-          return;
-        }
-
-        // Fallback opcional: si la página se sirve desde Flask, usa el endpoint existente.
-        const response = await fetch("api/leaderboard", { cache: "no-store" });
+        // El backend decide si lee de Supabase o del fallback local.
+        const response = await fetch("/api/leaderboard", { cache: "no-store" });
         if (response.ok) {
           const rows = await response.json();
-          if (Array.isArray(rows) && rows.length) {
-            renderLeaderboard(rows.map(normalizeRow), "BACKEND · LIVE", false);
+          renderLeaderboard(Array.isArray(rows) ? rows.map(normalizeRow) : [], "TOP 10 · LIVE", false);
+          return;
+        }
+        throw new Error(`Backend respondió ${response.status}`);
+      } catch (error) {
+        console.warn("Ranking del backend no disponible:", error);
+
+        // Fallback directo a Supabase si el frontend tiene claves configuradas.
+        if (supabaseConfigured()) {
+          try {
+            const rows = await fetchSupabaseLeaderboard();
+            renderLeaderboard(rows, "SUPABASE · LIVE", false);
             return;
+          } catch (supabaseError) {
+            console.warn("Ranking de Supabase no disponible:", supabaseError);
           }
         }
-      } catch (error) {
-        console.warn("Ranking online no disponible:", error);
-        showToast("No se pudo conectar con Supabase. Mostrando datos demo.");
+
+        showToast("No se pudo cargar el ranking. Mostrando datos demo.");
       } finally {
         btnRefresh.classList.remove("is-spinning");
       }
@@ -2378,7 +2396,8 @@
       nextLabel: $("#btn-next-label"),
       finalSheet: $("#final-sheet"),
       finalScore: $("#final-score"),
-      finalAvg: $("#final-avg")
+      finalAvg: $("#final-avg"),
+      finalSave: $("#final-save")
     };
 
     const gameState = {
@@ -2389,7 +2408,8 @@
       guess: null,
       answered: false,
       locations: [],
-      roundScores: []
+      roundScores: [],
+      saved: false
     };
 
     let guessMap = null;
@@ -2415,6 +2435,11 @@
       gameState.guess = null;
       gameState.answered = false;
       gameState.roundScores = [];
+      gameState.saved = false;
+      if (gameRefs.finalSave) {
+        gameRefs.finalSave.textContent = "";
+        gameRefs.finalSave.classList.remove("is-ok", "is-error");
+      }
       gameState.locations = shuffle(LOCATIONS).slice(0, TOTAL_ROUNDS);
 
       showScreen("game", { skipStart: true });
@@ -2706,6 +2731,46 @@
       loadRound();
     }
 
+    async function saveFinalScore() {
+      if (gameState.saved) return;
+      gameState.saved = true;
+
+      if (gameRefs.finalSave) {
+        gameRefs.finalSave.textContent = "Guardando puntaje en el ranking…";
+        gameRefs.finalSave.classList.remove("is-ok", "is-error");
+      }
+
+      try {
+        const response = await fetch("/api/leaderboard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: session ? session.name : "Explorador",
+            score: gameState.total,
+            rounds: TOTAL_ROUNDS
+          })
+        });
+
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.error || "No se pudo guardar el puntaje.");
+        }
+
+        if (gameRefs.finalSave) {
+          gameRefs.finalSave.textContent = "Puntaje guardado en el TOP 10";
+          gameRefs.finalSave.classList.add("is-ok");
+        }
+        showToast("Puntaje enviado a la tabla de clasificaciones.");
+      } catch (error) {
+        console.warn("No se pudo guardar el puntaje:", error);
+        if (gameRefs.finalSave) {
+          gameRefs.finalSave.textContent = "No se pudo guardar el puntaje en el ranking";
+          gameRefs.finalSave.classList.add("is-error");
+        }
+        showToast("No se pudo guardar tu puntaje. Revisá la conexión con Supabase.");
+      }
+    }
+
     function finishGame() {
       stopTimer();
       closeSheets();
@@ -2719,6 +2784,7 @@
       requestAnimationFrame(() => gameRefs.finalSheet.classList.add("is-open"));
       updateScrollLock();
       setTimeout(() => $("#btn-play-again")?.focus(), 90);
+      saveFinalScore();
     }
 
     function closeSheets() {
