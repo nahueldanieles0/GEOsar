@@ -26,8 +26,11 @@ import os
 import uuid
 from datetime import datetime
 
+from dotenv import load_dotenv
 from flask import Flask, jsonify, request, render_template, redirect, send_from_directory
 from supabase import create_client, Client
+
+load_dotenv()
 
 app = Flask(__name__)
 
@@ -42,7 +45,15 @@ if not SUPABASE_URL or not SUPABASE_KEY:
 
 supabase: Client = None
 if SUPABASE_URL and SUPABASE_KEY:
-    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+    try:
+        supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+    except Exception as e:
+        print(f"⚠️ Warning: could not initialize Supabase client: {e}")
+        supabase = None
+
+# Fallback local cuando Supabase no está configurado (permite jugar sin DB)
+LOCAL_PROFILES = {}  # username -> {id, username}
+LOCAL_SCORES = []    # [{username, score}]
 
 # ---------------------------------------------------------------------------
 # Rutas de Archivos Estáticos
@@ -80,16 +91,24 @@ def handle_user():
         return jsonify({"error": "El nombre de usuario es requerido"}), 400
 
     if not supabase:
-        return jsonify({"error": "Supabase no configurado"}), 500
+        user = LOCAL_PROFILES.get(username)
+        if not user:
+            user = {"id": f"local-{uuid.uuid4().hex[:8]}", "username": username}
+            LOCAL_PROFILES[username] = user
+        return jsonify({"user": user, "storage": "local"})
 
-    response = supabase.table("profiles").select("*").eq("username", username).execute()
-    user = response.data[0] if response.data else None
+    try:
+        response = supabase.table("profiles").select("*").eq("username", username).execute()
+        user = response.data[0] if response.data else None
 
-    if not user:
-        new_user = supabase.table("profiles").insert({"username": username}).execute()
-        user = new_user.data[0] if new_user.data else None
+        if not user:
+            new_user = supabase.table("profiles").insert({"username": username}).execute()
+            user = new_user.data[0] if new_user.data else None
+    except Exception as e:
+        print(f"Error en /api/user con Supabase: {e}")
+        return jsonify({"error": f"Error de Supabase: {e}"}), 500
 
-    return jsonify({"user": user})
+    return jsonify({"user": user, "storage": "supabase"})
 
 # ---------------------------------------------------------------------------
 # Leaderboard (solo modo Solo)
@@ -97,14 +116,19 @@ def handle_user():
 @app.get("/api/leaderboard")
 def get_leaderboard():
     if not supabase:
-        return jsonify({"error": "Supabase no configurado"}), 500
+        ordered = sorted(LOCAL_SCORES, key=lambda x: x.get("score", 0), reverse=True)[:10]
+        return jsonify(ordered)
 
-    response = supabase.table("scores").select("score, profiles(username)").order("score", desc=True).limit(10).execute()
+    try:
+        response = supabase.table("scores").select("score, profiles(username)").order("score", desc=True).limit(10).execute()
+    except Exception as e:
+        print(f"Error en /api/leaderboard con Supabase: {e}")
+        return jsonify({"error": f"Error de Supabase: {e}"}), 500
 
     leaderboard = []
     for entry in response.data:
         leaderboard.append({
-            "username": entry["profiles"]["username"] if entry["profiles"] else "Anónimo",
+            "username": entry["profiles"]["username"] if entry.get("profiles") else "Anónimo",
             "score": entry["score"]
         })
 
@@ -357,14 +381,18 @@ def submit_guess():
     distance_km = haversine(guess_lat, guess_lng, location["lat"], location["lng"])
     score = compute_score(distance_km)
 
-    if supabase and user_id:
-        try:
-            supabase.table("scores").insert({
-                "user_id": user_id, "score": score,
-                "distance_km": distance_km, "location_id": location_id
-            }).execute()
-        except Exception as e:
-            print(f"Error guardando score: {e}")
+    if user_id:
+        if supabase:
+            try:
+                supabase.table("scores").insert({
+                    "user_id": user_id, "score": score,
+                    "distance_km": distance_km, "location_id": location_id
+                }).execute()
+            except Exception as e:
+                print(f"Error guardando score en Supabase: {e}")
+        else:
+            username = next((u["username"] for u in LOCAL_PROFILES.values() if u.get("id") == user_id), "Anónimo")
+            LOCAL_SCORES.append({"username": username, "score": score})
 
     return jsonify({
         "distance_km": round(distance_km, 2), "score": score,
