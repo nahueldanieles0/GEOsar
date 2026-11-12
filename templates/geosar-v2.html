@@ -780,14 +780,29 @@
       margin: 0;
       overflow: hidden;
       background: #09140d;
+      cursor: zoom-in;
     }
+    .panorama:focus-visible { outline: 2px solid rgba(201, 255, 77, 0.75); outline-offset: -3px; }
+    /* Relleno difuminado: cubre las franjas que deja la foto al mostrarse completa. */
+    .panorama::before {
+      content: "";
+      position: absolute;
+      inset: -8%;
+      background-image: var(--panorama-photo, none);
+      background-position: center;
+      background-size: cover;
+      filter: blur(26px) saturate(1.15) brightness(0.5);
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+    /* La foto se muestra completa (sin recortes) sobre el relleno difuminado. */
     .panorama img {
+      position: relative;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: center;
-      filter: saturate(0.88) contrast(1.03);
-      animation: panorama-drift 26s ease-in-out infinite alternate;
+      filter: saturate(0.96) contrast(1.02);
       transition: opacity 0.35s ease;
     }
     .panorama img.is-loading { opacity: 0; }
@@ -795,8 +810,8 @@
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(180deg, rgba(4, 12, 8, 0.68) 0%, transparent 24%, transparent 55%, rgba(4, 12, 8, 0.88) 100%),
-        linear-gradient(90deg, rgba(4, 12, 8, 0.26), transparent 28%, transparent 78%, rgba(4, 12, 8, 0.18));
+        linear-gradient(180deg, rgba(4, 12, 8, 0.58) 0%, transparent 22%, transparent 62%, rgba(4, 12, 8, 0.78) 100%),
+        linear-gradient(90deg, rgba(4, 12, 8, 0.22), transparent 24%, transparent 80%, rgba(4, 12, 8, 0.14));
       pointer-events: none;
     }
     .panorama-top {
@@ -834,31 +849,6 @@
       letter-spacing: 0.2em;
       text-transform: uppercase;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
-    }
-    .compass {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      border: 1px solid rgba(255, 255, 255, 0.20);
-      border-radius: 50%;
-      background: rgba(4, 12, 8, 0.36);
-      color: var(--lime);
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 600;
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-    }
-    .compass::before {
-      content: "";
-      position: absolute;
-      width: 2px;
-      height: 7px;
-      margin-top: -24px;
-      border-radius: 2px;
-      background: var(--lime);
     }
 
     .game-hud {
@@ -1145,6 +1135,45 @@
     .final-save.is-ok { color: var(--lime); }
     .final-save.is-error { color: var(--danger, #ff7b7b); }
 
+    /* Visor de foto ampliada (se abre tocando el panorama). */
+    .photo-viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 4600;
+      display: none;
+      place-items: center;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(2, 8, 5, 0.96);
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+    }
+    .photo-viewer.is-open { display: grid; }
+    .photo-viewer img {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 100%;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .photo-viewer-close {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      right: 12px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+      background: rgba(6, 16, 11, 0.72);
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .photo-viewer-close:hover { border-color: rgba(201, 255, 77, 0.55); color: var(--lime); }
+
     /* ============================================================
        9. LOGIN / REGISTRO
        ============================================================ */
@@ -1292,10 +1321,6 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.55; }
     }
-    @keyframes panorama-drift {
-      from { transform: scale(1.015) translate3d(0, 0, 0); }
-      to { transform: scale(1.075) translate3d(-1.2%, -0.8%, 0); }
-    }
     @keyframes shimmer {
       from { background-position: 180% 0; }
       to { background-position: -80% 0; }
@@ -1396,18 +1421,29 @@
       .hud-timer strong { font-size: 21px; }
       .hud-timer small { font-size: 8px; }
       .hud-progress { right: 10px; left: 10px; }
-      .panorama-top { top: 70px; }
-      .panorama-hint { display: none; }
-      .panorama-bottom { bottom: 12px; }
-      .panorama-caption { max-width: 70%; font-size: 6px; }
-      .compass { width: 32px; height: 32px; font-size: 11px; }
+      .panorama-top { top: 66px; }
+      .panorama-hint { font-size: 5.5px; letter-spacing: 0.12em; }
+      .panorama-bottom { bottom: 10px; }
+      .panorama-caption { max-width: 100%; font-size: 6px; }
 
       .game-stage { display: flex; flex-direction: column; min-height: 100svh; }
-      .panorama { position: relative; inset: auto; width: 100%; height: 55svh; flex: 0 0 55svh; }
+      /* En el teléfono la foto manda el alto: se muestra entera, sin recortes. */
+      .panorama {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: auto;
+        flex: 0 0 auto;
+        aspect-ratio: var(--photo-ratio, 16 / 9);
+        max-height: 48svh;
+        min-height: 190px;
+      }
       .guess-panel {
         position: relative;
         right: auto;
         bottom: auto;
+        display: flex;
+        flex-direction: column;
         width: 100%;
         flex: 1;
         padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
@@ -1416,7 +1452,7 @@
         border-bottom: 0;
         border-left: 0;
       }
-      .guess-map { height: 190px; }
+      .guess-map { height: auto; flex: 1 1 auto; min-height: 190px; }
       .guess-panel-foot { align-items: stretch; flex-direction: column; gap: 8px; }
       .guess-panel-foot .btn { width: 100%; }
       .guess-panel-foot p { min-height: 14px; }
@@ -1442,8 +1478,8 @@
     /* En teléfonos bajos, achicamos el panorama para que el botón de confirmar
        quede siempre a la vista sin tener que hacer scroll. */
     @media (max-width: 620px) and (max-height: 680px) {
-      .panorama { height: 45svh; flex-basis: 45svh; }
-      .guess-map { height: 155px; }
+      .panorama { max-height: 42svh; }
+      .guess-map { min-height: 155px; }
       .guess-panel-head { padding-bottom: 8px; }
       .guess-panel-foot { padding-top: 7px; }
     }
@@ -1636,16 +1672,15 @@
     <section id="screen-game" class="screen screen--game" aria-labelledby="game-title">
       <div class="game-shell">
         <div class="game-stage">
-          <figure class="panorama">
+          <figure class="panorama" tabindex="0" role="button" aria-label="Ampliar la foto del lugar">
             <img id="game-image" src="staticimg/plaza-san-martin.jpg" alt="Panorama del lugar que tenés que adivinar">
             <div class="panorama-overlay" aria-hidden="true"></div>
             <div class="panorama-top">
               <span class="live-chip"><span class="status-dot"></span> PANORAMA</span>
-              <span class="panorama-hint">MIRÁ LOS DETALLES · BUSCÁ PISTAS</span>
+              <span class="panorama-hint">TOCÁ LA FOTO PARA AMPLIAR</span>
             </div>
             <div class="panorama-bottom">
               <span class="panorama-caption">Capitán Sarmiento · Buenos Aires · Argentina</span>
-              <span class="compass" aria-hidden="true">N</span>
             </div>
           </figure>
 
@@ -1682,6 +1717,14 @@
       </div>
     </section>
   </main>
+
+  <!-- ============================================================
+       VISOR DE FOTO AMPLIADA
+       ============================================================ -->
+  <div class="photo-viewer" id="photo-viewer" role="dialog" aria-modal="true" aria-label="Foto ampliada" aria-hidden="true">
+    <img id="photo-viewer-img" alt="">
+    <button class="photo-viewer-close" type="button" id="photo-viewer-close" aria-label="Cerrar foto ampliada">×</button>
+  </div>
 
   <!-- ============================================================
        RESULTADO DE RONDA
@@ -2528,6 +2571,7 @@
 
     const gameRefs = {
       image: $("#game-image"),
+      panorama: $(".panorama"),
       round: $("#hud-round"),
       score: $("#hud-score"),
       time: $("#hud-time"),
@@ -2551,6 +2595,41 @@
       finalAvg: $("#final-avg"),
       finalSave: $("#final-save")
     };
+
+    const photoViewer = $("#photo-viewer");
+    const photoViewerImg = $("#photo-viewer-img");
+
+    function openPhotoViewer() {
+      if (!photoViewer || !photoViewerImg) return;
+      const current = gameState.locations[gameState.round];
+      if (!current || !current.image) return;
+      photoViewerImg.src = current.image;
+      photoViewerImg.alt = `Foto ampliada de ${current.name}`;
+      photoViewer.classList.add("is-open");
+      photoViewer.setAttribute("aria-hidden", "false");
+    }
+
+    function closePhotoViewer() {
+      if (!photoViewer) return;
+      photoViewer.classList.remove("is-open");
+      photoViewer.setAttribute("aria-hidden", "true");
+    }
+
+    if (gameRefs.panorama) {
+      gameRefs.panorama.addEventListener("click", openPhotoViewer);
+      gameRefs.panorama.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openPhotoViewer();
+        }
+      });
+    }
+    if (photoViewer) {
+      photoViewer.addEventListener("click", closePhotoViewer);
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closePhotoViewer();
+    });
 
     const gameState = {
       round: 0,
@@ -2791,13 +2870,41 @@
       if (gameRefs.image) {
         gameRefs.image.classList.add("is-loading");
         gameRefs.image.alt = "Panorama de Capitán Sarmiento: observá los detalles para ubicar el lugar";
-        gameRefs.image.onload = () => gameRefs.image.classList.remove("is-loading");
+
+        // Ajusta el alto del panorama al formato real de cada foto (clave en el teléfono).
+        const syncPhotoRatio = () => {
+          if (!gameRefs.panorama) return;
+          const ratio = gameRefs.image.naturalWidth / gameRefs.image.naturalHeight;
+          if (!Number.isFinite(ratio) || ratio <= 0) return;
+          const next = ratio.toFixed(4);
+          if (gameRefs.panorama.style.getPropertyValue("--photo-ratio") === next) return;
+          gameRefs.panorama.style.setProperty("--photo-ratio", next);
+          // El alto del panorama cambia: el minimapa necesita recalcular su tamaño.
+          if (guessMap) {
+            window.requestAnimationFrame(() => window.requestAnimationFrame(() => guessMap.invalidateSize()));
+          }
+        };
+
+        gameRefs.image.onload = () => {
+          gameRefs.image.classList.remove("is-loading");
+          syncPhotoRatio();
+        };
         gameRefs.image.onerror = () => {
           gameRefs.image.classList.remove("is-loading");
           gameRefs.image.alt = "Imagen no disponible para esta ubicación";
         };
+
+        // Relleno difuminado con la misma foto detrás de las franjas sobrantes.
+        if (gameRefs.panorama) {
+          gameRefs.panorama.style.setProperty("--panorama-photo", `url("${current.image}")`);
+        }
+
         gameRefs.image.src = current.image;
-        if (gameRefs.image.complete) gameRefs.image.classList.remove("is-loading");
+
+        if (gameRefs.image.complete) {
+          gameRefs.image.classList.remove("is-loading");
+          syncPhotoRatio();
+        }
       }
 
       resetRoundMap();
