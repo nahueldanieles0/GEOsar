@@ -2578,6 +2578,56 @@
       return copy;
     }
 
+    const LOCATION_DECK_KEY = "geosar_location_deck_v1";
+
+    // Elimina cualquier ubicación repetida por id o por imagen.
+    function uniqueLocations() {
+      const seenIds = new Set();
+      const seenImages = new Set();
+      return LOCATIONS.filter(location => {
+        if (!location || !location.id || seenIds.has(location.id) || seenImages.has(location.image)) {
+          return false;
+        }
+        seenIds.add(location.id);
+        seenImages.add(location.image);
+        return true;
+      });
+    }
+
+    function readLocationDeck() {
+      try {
+        const raw = localStorage.getItem(LOCATION_DECK_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeLocationDeck(ids) {
+      try {
+        localStorage.setItem(LOCATION_DECK_KEY, JSON.stringify(ids));
+      } catch (_) {}
+    }
+
+    // Saca rondas de un mazo: no repite ubicaciones hasta haber visto todas.
+    function pickRoundLocations(count) {
+      const pool = uniqueLocations();
+      const byId = new Map(pool.map(location => [location.id, location]));
+      let deck = [...new Set(readLocationDeck().filter(id => byId.has(id)))];
+
+      if (deck.length < count) {
+        const remaining = pool
+          .map(location => location.id)
+          .filter(id => !deck.includes(id));
+        deck = deck.concat(shuffle(remaining));
+      }
+
+      const pickedIds = deck.slice(0, count);
+      writeLocationDeck(deck.slice(count));
+      return pickedIds.map(id => byId.get(id)).filter(Boolean);
+    }
+
     function startGame() {
       closeSheets();
       stopTimer();
@@ -2592,7 +2642,7 @@
         gameRefs.finalSave.textContent = "";
         gameRefs.finalSave.classList.remove("is-ok", "is-error");
       }
-      gameState.locations = shuffle(LOCATIONS).slice(0, TOTAL_ROUNDS);
+      gameState.locations = pickRoundLocations(TOTAL_ROUNDS);
 
       showScreen("game", { skipStart: true });
       updateGameHud();
@@ -2742,6 +2792,10 @@
         gameRefs.image.classList.add("is-loading");
         gameRefs.image.alt = "Panorama de Capitán Sarmiento: observá los detalles para ubicar el lugar";
         gameRefs.image.onload = () => gameRefs.image.classList.remove("is-loading");
+        gameRefs.image.onerror = () => {
+          gameRefs.image.classList.remove("is-loading");
+          gameRefs.image.alt = "Imagen no disponible para esta ubicación";
+        };
         gameRefs.image.src = current.image;
         if (gameRefs.image.complete) gameRefs.image.classList.remove("is-loading");
       }
